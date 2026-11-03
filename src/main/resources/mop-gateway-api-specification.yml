@@ -55,6 +55,8 @@ paths:
 
         **Header condicional:** `statusCode` — opcional quando `httpType=Request`; **obrigatório** quando `httpType=Response` (100–599).
 
+        **Header `consentId` / `consent_id` (obrigatório neste endpoint):** em Server Response e Client Response de APIs das fases 2 e 3 com `statusCode` 200–299 (exceto webhooks `products-services`/`dynamic-fields` terminados em `/capitalization-title` ou `/damage-and-person`). Propagado em `request.header.consentId` e `trace.consentId`. Ausência gera inconsistência `MISSING_CONSENT_ID` em `validations`, sem HTTP 400 e sem bloquear o envio ao MOP. **Não se aplica** ao funil de consentimentos (`POST /data-funil-consents`).
+
         **Headers opcionais:** `traceOrigin`, `clientSSId`, `serverASId`, `X-Mop-Reportid`.
 
         **Corpo:** JSON opcional. O objeto de rastreio completo (`MessageDTO`) **não** é devolvido na resposta HTTP; a resposta expõe `context`, `request`, `validations` e `response` (quando houver entrega síncrona ao MOP).
@@ -69,6 +71,8 @@ paths:
         - $ref: '#/components/parameters/operationHeader'
         - $ref: '#/components/parameters/httpTypeHeader'
         - $ref: '#/components/parameters/statusCodeHeader'
+        - $ref: '#/components/parameters/consentIdHeader'
+        - $ref: '#/components/parameters/consentIdSnakeHeader'
         - $ref: '#/components/parameters/traceOriginHeader'
         - $ref: '#/components/parameters/clientSSIdHeader'
         - $ref: '#/components/parameters/serverASIdHeader'
@@ -319,6 +323,33 @@ components:
         type: string
         pattern: "^[1-5][0-9]{2}$"
         example: "201"
+
+    consentIdHeader:
+      name: "consentId"
+      in: "header"
+      description: |
+        Identificador do consentimento Open Insurance no **rastreio** (`POST /anonymize/data`). **Obrigatório** em
+        Server Response e Client Response das APIs de fases 2 e 3 com `statusCode` entre 200 e 299 (exceto webhooks
+        cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/`
+        e termina com `/capitalization-title` ou `/damage-and-person`).
+        Alternativa aceita: header `consent_id`. Valor ecoado em `request.header.consentId` e em `trace.consentId`.
+        Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (sem HTTP 400; não bloqueia o envio ao MOP).
+        **Não** faz parte do contrato do funil de consentimentos (`POST /data-funil-consents`).
+      required: false
+      schema:
+        type: string
+        example: "urn:opin:consent-abc"
+
+    consentIdSnakeHeader:
+      name: "consent_id"
+      in: "header"
+      description: |
+        Forma alternativa de `consentId`. Quando ambos forem enviados, prevalece `consentId`.
+        Mesmas regras de obrigatoriedade do header `consentId`.
+      required: false
+      schema:
+        type: string
+        example: "urn:opin:consent-abc"
 
     clientSSIdHeader:
       name: "clientSSId"

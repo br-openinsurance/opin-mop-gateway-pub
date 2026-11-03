@@ -62,7 +62,7 @@ public class MopPathResolver {
                     true);
         }
 
-        logger.debug("MOP path {} not matched in swagger/current/ registry", mopPath);
+        logger.debug("MOP path {} not matched in swagger/v2/ registry", mopPath);
         return new MopPathResolution(mopPath, null, null, null, null, false);
     }
 }

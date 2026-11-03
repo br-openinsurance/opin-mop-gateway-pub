@@ -1,8 +1,8 @@
-# Fórmula do header `path` MOP (specs em `swagger/current/`)
+# Fórmula do header `path` MOP (specs em `swagger/v2/`)
 
-Referência para montar o header **`path`** enviado ao `POST /v1/anonymize/data`, a partir de um arquivo OpenAPI em `src/main/resources/swagger/current/`.
+Referência para montar o header **`path`** enviado ao `POST /v1/anonymize/data`, a partir de um arquivo OpenAPI em `src/main/resources/swagger/v2/`.
 
-> **Escopo:** o header `path` cobre **somente** operações das APIs Open Insurance indexadas em `swagger/current/` (consents, customers, `insurance-*`, `quote-*`, `products-services`, etc.). **Endpoints OAuth/FAPI não entram no escopo** — veja [Fora do escopo: OAuth e token endpoint](#fora-do-escopo-oauth-e-token-endpoint).
+> **Escopo:** o header `path` cobre **somente** operações das APIs Open Insurance indexadas em `swagger/v2/` (consents, customers, `insurance-*`, `quote-*`, `products-services`, etc.). **Endpoints OAuth/FAPI não entram no escopo** — veja [Fora do escopo: OAuth e token endpoint](#fora-do-escopo-oauth-e-token-endpoint).
 
 ---
 
@@ -34,7 +34,7 @@ Regra: **não** duplicar barra entre base e operação (`base` não termina com 
 
 ## Algoritmo (passo a passo)
 
-1. Abra o `.yaml` correto em `swagger/current/` (ex.: `consents_v3.yaml`).
+1. Abra o `.yaml` correto em `swagger/v3/` ou `swagger/v2/` (ex.: `swagger/v3/consents_v3.yaml`).
 2. Leia **`servers[0].url`** e extraia só o path:
    - `https://host/open-insurance/consents/v3` → `/open-insurance/consents/v3`
 3. Localize a operação em **`paths`** (ex.: `POST /consents` → path `/consents`).
@@ -72,14 +72,14 @@ Regra: **não** duplicar barra entre base e operação (`base` não termina com 
 
 | Arquivo | basePath | operationPath | path_MOP |
 |---------|----------|---------------|----------|
-| `endorsement.yaml` | `/open-insurance/endorsement/v2` | `/request/{consentId}` | `/open-insurance/endorsement/v2/request/urn:...` |
+| `endorsement_v2.yaml` | `/open-insurance/endorsement/v2` | `/request/{consentId}` | `/open-insurance/endorsement/v2/request/urn:...` |
 
 ### Cotação Auto
 
 | Arquivo | basePath | operationPath | path_MOP |
 |---------|----------|---------------|----------|
-| `quote-auto.yaml` | `/open-insurance/quote-auto/v1` | `/lead/request` | `/open-insurance/quote-auto/v1/lead/request` |
-| `quote-auto.yaml` | `/open-insurance/quote-auto/v1` | `/request/{consentId}` | `/open-insurance/quote-auto/v1/request/urn:...` |
+| `quote-auto_v2.yaml` | `/open-insurance/quote-auto/v2` | `/lead/request` | `/open-insurance/quote-auto/v2/lead/request` |
+| `quote-auto_v2.yaml` | `/open-insurance/quote-auto/v2` | `/request/{consentId}` | `/open-insurance/quote-auto/v2/request/urn:...` |
 
 ### Open Data (vários produtos, mesma base)
 
@@ -95,13 +95,13 @@ Vários arquivos compartilham `servers.url` = `.../open-insurance/products-servi
 
 | Arquivo | basePath (exemplo) | path_MOP (padrão) |
 |---------|-------------------|-------------------|
-| `insurance-auto.yaml` | `/open-insurance/insurance-auto/v1` | base + path da operação (ex.: `/.../policies/{policyId}/...`) |
+| `insurance-auto_v2.yaml` | `/open-insurance/insurance-auto/v2` | base + path da operação (ex.: `/.../policies/{policyId}/...`) |
 
 ---
 
 ## Fora do escopo: OAuth e token endpoint
 
-**Não reporte** ao MOP Client eventos de emissão ou renovação de token OAuth2/FAPI. Eles **não** possuem spec em `swagger/current/` e **não** devem ser enviados no header `path`.
+**Não reporte** ao MOP Client eventos de emissão ou renovação de token OAuth2/FAPI. Eles **não** possuem spec em `swagger/v2/` e **não** devem ser enviados no header `path`.
 
 | Evento | Reportar ao MOP? | Motivo |
 |--------|:----------------:|--------|
@@ -159,6 +159,7 @@ path: {path_MOP}
 operation: {GET|POST|PUT|DELETE}
 httpType: {Request|Response}
 statusCode: {obrigatório quando httpType=Response — use o status da spec OpenAPI, ex.: 201 para POST /consents}
+consentId: {obrigatório em Response 2xx de fases 2 e 3 — também aceito como consent_id}
 clientSSId: {receptora}
 serverASId: {transmissora}
 traceOrigin: {opcional, ex.: CLIENT}
@@ -181,6 +182,19 @@ O gateway valida o body JSON conforme a **mensagem HTTP original** da transaçã
 A mesma transação correlaciona os quatro eventos pelo mesmo `X-Correlation-Id`, `path` e `operation`. A validação usa só o `httpType` (não gera outro `origin`/`httpType`).
 
 `httpType=Response` sem `statusCode` → **HTTP 400**.
+
+#### Header `consentId` / `consent_id` (obrigatório no rastreio MOP Client)
+
+Vale **somente** para `POST /v1/anonymize/data`. **Não** faz parte do contrato do funil de consentimentos (`POST /v1/data-funil-consents`).
+
+Identificador do consentimento associado ao evento. **Obrigatório** quando:
+
+- `httpType` é **Response** (Server Response ou Client Response);
+- `statusCode` está entre **200 e 299**;
+- a API é de **fase 2 ou 3** (ou transversal fases 2 e 3, ex. consents/resources);
+- o path **não** é exceção de webhook: path que inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`.
+
+Não é exigido em Client/Server Request, em respostas fora de 2xx (ou sem `statusCode`), nem em fase 1. Aceita `consentId` ou `consent_id`; o valor entra em `request.header.consentId` e em `trace.consentId`. Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (e log), **sem** HTTP 400 e **sem** impedir o encaminhamento ao MOP.
 
 #### `statusCode` com `httpType=Response`
 
@@ -261,7 +275,7 @@ Body: o mesmo schema `ResponseConsent` (o JSON que ela recebeu de volta).
 | Erro | Causa | Correção |
 |------|-------|----------|
 | `path not found from` … `token.oauth2` | Endpoint **OAuth/FAPI** enviado no `path` | **Não reportar** tokens ao MOP; use o path da **API Open Insurance** (ex.: `/open-insurance/consents/v3/consents`). Ver [Fora do escopo: OAuth](#fora-do-escopo-oauth-e-token-endpoint) |
-| `path not found from` (demais paths) | path_MOP não existe em nenhum yaml de `swagger/current/` | Confira a fórmula `basePath + operationPath`; use o arquivo correto (v2 vs v3) |
+| `path not found from` (demais paths) | path_MOP não existe em nenhum yaml de `swagger/v2/` | Confira a fórmula `basePath + operationPath`; use o arquivo correto (v2 vs v3) |
 | Path com `{consentId}` literal | Placeholder não substituído | Trocar `{consentId}` pelo URN real |
 | Só `/consents` no header | Faltou o basePath | Aplicar a fórmula completa; gateway rejeita com HTTP 400 se não começar com `/open-insurance/` |
 | `statusCode: 200` em POST consents | Status de sucesso na spec é **201** | Usar `statusCode: 201` com `httpType: Response` (`origin` `client` ou `server`) |
@@ -276,13 +290,13 @@ Body: o mesmo schema `ResponseConsent` (o JSON que ela recebeu de volta).
 
 | Onde validar | Spec a usar | Path na validação |
 |--------------|-------------|-------------------|
-| **Gateway MOP (runtime)** | `swagger/current/` | path_MOP completo + `operation` + `httpType` (+ `statusCode` se Response) |
-| **Local / CI** (openapi4j, Postman) | Arquivo em `swagger/current/` | Path **relativo** do yaml (`/consents`) + método HTTP correto |
+| **Gateway MOP (runtime)** | `swagger/v2/` | path_MOP completo + `operation` + `httpType` (+ `statusCode` se Response) |
+| **Local / CI** (openapi4j, Postman) | Arquivo em `swagger/v2/` | Path **relativo** do yaml (`/consents`) + método HTTP correto |
 
 ### Comportamento do `OpenApiValidationService`
 
 1. No **startup**, `ApplicationStartupListener` chama `loadAllSpecs()` e registra log `[OPENAPI]`; verifica se `/open-insurance/consents/v3/consents` resolve no registry.
-2. Resolve `path` MOP → spec em `swagger/current/` via `OpenApiCurrentSpecRegistry` (fórmula `basePath + operationPath`).
+2. Resolve `path` MOP → spec em `swagger/v2/` via `OpenApiCurrentSpecRegistry` (fórmula `basePath + operationPath`).
 3. Usa header **`operation`** (`GET`, `POST`, `PUT`, `DELETE`, …) na validação openapi4j.
 4. Usa header **`httpType`** (independente de **`origin`**):
    - `httpType=Request` → valida **requestBody**
@@ -303,17 +317,17 @@ Consulte sempre `servers[0].url` no arquivo. Referência frequente:
 | `consents_v3.yaml` | `/open-insurance/consents/v3` |
 | `resources_v2.yaml` | `/open-insurance/resources/v2` |
 | `resources_v3.yaml` | `/open-insurance/resources/v3` |
-| `quote-*.yaml` | `/open-insurance/quote-{nome}/v1` ou `v2` |
+| `quote-*_v2.yaml` | `/open-insurance/quote-{nome}/v2` |
 | `insurance-*.yaml` | `/open-insurance/insurance-{nome}/v1` |
 | `*-*.yaml` (open data) | `/open-insurance/products-services/v1` |
-| `endorsement.yaml` | `/open-insurance/endorsement/v2` |
-| `customers.yaml` | `/open-insurance/customers/v1` |
+| `endorsement_v2.yaml` | `/open-insurance/endorsement/v2` |
+| `customers_v2.yaml` | `/open-insurance/customers/v2` |
 | `channels / intermediary` | `/open-insurance/channels/v1` |
 
 ---
 
 ## Referências no repositório
 
-- Specs Open Insurance (validação): [`src/main/resources/swagger/current/`](../src/main/resources/swagger/current/)
+- Specs Open Insurance (validação): [`swagger/v3/`](../src/main/resources/swagger/v3/), [`swagger/v2/`](../src/main/resources/swagger/v2/), fallback [`swagger/v1/`](../src/main/resources/swagger/v1/)
 - Fórmula do header `path`: este documento
 - Cenários QA: [`docs/CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md)

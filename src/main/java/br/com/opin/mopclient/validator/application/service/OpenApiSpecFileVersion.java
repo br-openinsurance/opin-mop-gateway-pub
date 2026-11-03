@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Binds {@code *_vN.yaml} companions (in {@code swagger/current/} or {@code swagger/version/})
+ * Binds {@code *_vN.yaml} companions (in {@code swagger/v3/}, {@code swagger/v2/} or {@code swagger/v1/})
  * to the API version segment used in the MOP path.
  */
 final class OpenApiSpecFileVersion {

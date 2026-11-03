@@ -163,4 +163,13 @@ public class RequestHeadersDTO {
      */
     @JsonProperty("traceOrigin")
     private String traceOrigin;
+
+    /**
+     * Consent identifier ({@code consentId} / {@code consent_id}).
+     * <p>
+     * Mandatory for phase 2/3 transactional Response events with statusCode 200–299
+     * (except webhook exceptions). Absence under those rules is recorded as an inconsistency.
+     */
+    @JsonProperty("consentId")
+    private String consentId;
 }

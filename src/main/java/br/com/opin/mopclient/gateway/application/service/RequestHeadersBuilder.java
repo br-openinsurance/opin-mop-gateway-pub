@@ -45,13 +45,15 @@ public class RequestHeadersBuilder {
      * @param headers        Map of all request headers
      * @param clientSSId     Client SS identifier
      * @param serverASId     Server AS identifier
+     * @param consentId      Consent identifier (optional header {@code consentId} / {@code consent_id})
      * @return Built RequestHeadersDTO
      */
     public RequestHeadersDTO build(String correlationId, String origin, String path,
                                     String operation, String httpType, String statusCode,
                                     String traceOrigin,
                                     Map<String, String> headers,
-                                    String clientSSId, String serverASId) {
+                                    String clientSSId, String serverASId,
+                                    String consentId) {
         String correlationIdTrimmed = correlationId != null ? correlationId.trim() : null;
         traceabilityService.setCorrelationIdInContext(correlationIdTrimmed);
         String mopReportId = traceabilityService.getOrGenerateMopReportid(headers);
@@ -65,6 +67,10 @@ public class RequestHeadersBuilder {
         String resolvedTraceOrigin = (traceOrigin != null && !traceOrigin.isBlank())
                 ? traceOrigin
                 : getHeaderIgnoreCase(headers, HttpHeaderConstants.TRACE_ORIGIN);
+        String resolvedConsentId = firstNonBlank(
+                consentId,
+                getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID),
+                getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID_SNAKE));
         String resolvedPath = path != null && !path.isBlank()
                 ? mopPathResolver.resolveFromTransmitterUrl(path).mopPath()
                 : path;
@@ -78,6 +84,7 @@ public class RequestHeadersBuilder {
         Map<String, String> resolvedHeaders = syncResolvedPathInHeaders(headers, resolvedPath);
         resolvedHeaders = syncOriginInHeaders(resolvedHeaders, normalizedOrigin);
         resolvedHeaders = syncHttpTypeInHeaders(resolvedHeaders, resolvedHttpType);
+        resolvedHeaders = syncConsentIdInHeaders(resolvedHeaders, resolvedConsentId);
 
         return RequestHeadersDTO.builder()
                 .correlationId(correlationIdTrimmed)
@@ -92,7 +99,20 @@ public class RequestHeadersBuilder {
                 .serverASId(resolvedServerASId)
                 .headers(resolvedHeaders)
                 .traceOrigin(resolvedTraceOrigin)
+                .consentId(resolvedConsentId)
                 .build();
+    }
+
+    private static String firstNonBlank(String... values) {
+        if (values == null) {
+            return null;
+        }
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value.trim();
+            }
+        }
+        return null;
     }
 
     static String normalizeOrigin(String origin) {
@@ -130,6 +150,26 @@ public class RequestHeadersBuilder {
         Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
         copy.put(HttpHeaderConstants.HTTP_TYPE, normalizedHttpType);
         return copy;
+    }
+
+    /**
+     * Puts canonical {@code consentId} into {@code request.header} and drops alternate {@code consent_id} key.
+     */
+    private static Map<String, String> syncConsentIdInHeaders(Map<String, String> headers, String consentId) {
+        Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
+        removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID_SNAKE);
+        removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID);
+        if (consentId != null && !consentId.isBlank()) {
+            copy.put(HttpHeaderConstants.CONSENT_ID, consentId);
+        }
+        return copy;
+    }
+
+    private static void removeHeaderIgnoreCase(Map<String, String> headers, String name) {
+        if (headers == null || name == null) {
+            return;
+        }
+        headers.keySet().removeIf(key -> name.equalsIgnoreCase(key));
     }
 
     private static Map<String, String> syncOriginInHeaders(Map<String, String> headers, String normalizedOrigin) {

@@ -107,6 +107,18 @@ class OpenApiPathMatcherTest {
     }
 
     @Test
+    @DisplayName("openInsuranceApiVersion reads v1 v2 v3 from family path")
+    void openInsuranceApiVersionFromFamilyPath() {
+        assertEquals(1, OpenApiPathMatcher.openInsuranceApiVersion(
+                "/open-insurance/products-services/v1/business").orElseThrow());
+        assertEquals(2, OpenApiPathMatcher.openInsuranceApiVersion(
+                "/open-insurance/products-services/v2/business").orElseThrow());
+        assertEquals(3, OpenApiPathMatcher.openInsuranceApiVersion(
+                "/open-insurance/consents/v3/consents").orElseThrow());
+        assertTrue(OpenApiPathMatcher.openInsuranceApiVersion("/event-api/v1/client-event").isEmpty());
+    }
+
+    @Test
     @DisplayName("substitutePathParameters replaces placeholders")
     void substitutePathParametersReplacesPlaceholders() {
         assertEquals(

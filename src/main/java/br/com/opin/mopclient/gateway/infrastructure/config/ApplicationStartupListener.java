@@ -141,7 +141,7 @@ public class ApplicationStartupListener implements ApplicationListener<Applicati
         if (openApiCurrentSpecRegistry != null) {
             openApiCurrentSpecRegistry.loadAllSpecs();
             logger.info(
-                    "- swagger/current | indexed = {} | discovered = {} | loaded = {} | parsed routes = {}",
+                    "- swagger/v3+v2+v1 | indexed = {} | discovered = {} | loaded = {} | parsed routes = {}",
                     openApiCurrentSpecRegistry.indexedRouteCount(),
                     openApiCurrentSpecRegistry.discoveredSpecFileCount(),
                     openApiCurrentSpecRegistry.loadedSpecFileCount(),
@@ -152,13 +152,13 @@ public class ApplicationStartupListener implements ApplicationListener<Applicati
             if (openApiCurrentSpecRegistry.resolve("/open-insurance/consents/v3/consents").isEmpty()) {
                 warnings.add(
                         "OpenAPI route /open-insurance/consents/v3/consents is not resolvable — "
-                                + "consent API validation will fail until swagger/current specs load correctly");
+                                + "consent API validation will fail until swagger/v3 specs load correctly");
             } else {
-                logger.info("- swagger/current | consents v3 POST route = OK");
+                logger.info("- swagger/v3 | consents v3 POST route = OK");
             }
         } else {
             warnings.add("OpenApiCurrentSpecRegistry bean missing — modular OpenAPI validation unavailable");
-            logger.info("- swagger/current | (registry bean missing)");
+            logger.info("- swagger/v3+v2 | (registry bean missing)");
         }
 
         logger.info("[CACHE]");

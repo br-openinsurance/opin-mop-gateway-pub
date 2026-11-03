@@ -74,6 +74,7 @@ public final class MessageDTOBuilder {
                 .origin(origin != null ? origin : "")
                 .traceOrigin(traceOrigin)
                 .orgId(orgId != null ? orgId : "")
+                .consentId(headersDTO.getConsentId() != null ? headersDTO.getConsentId() : "")
                 .build();
 
         HttpRequestInfoDTO request = HttpRequestInfoDTO.builder()

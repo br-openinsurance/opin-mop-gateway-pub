@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 @JsonPropertyOrder({
         "correlationId", "mopReportId", "traceId", "path", "operation", "httpType", "statusCode",
-        "clientSSId", "serverASId", "origin", "traceOrigin", "orgId"
+        "clientSSId", "serverASId", "origin", "traceOrigin", "orgId", "consentId"
 })
 public class TraceDTO {
 
@@ -58,4 +58,10 @@ public class TraceDTO {
 
     @JsonProperty("orgId")
     private String orgId;
+
+    /**
+     * Consent identifier linked to the transactional event (phases 2 and 3).
+     */
+    @JsonProperty("consentId")
+    private String consentId;
 }

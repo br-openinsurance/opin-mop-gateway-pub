@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,6 +49,7 @@ public class ProcessingOrchestratorService {
     private static final Logger logger = LoggerFactory.getLogger(ProcessingOrchestratorService.class);
 
     private final OpenApiValidationService validationService;
+    private final ConsentIdValidationService consentIdValidationService;
     private final AnonymizeDataUseCase anonymizeDataUseCase;
     private final ExternalApiClient externalApiClient;
     private final MessagePayloadWrapper messagePayloadWrapper;
@@ -58,6 +60,7 @@ public class ProcessingOrchestratorService {
 
     public ProcessingOrchestratorService(
             OpenApiValidationService validationService,
+            ConsentIdValidationService consentIdValidationService,
             AnonymizeDataUseCase anonymizeDataUseCase,
             ExternalApiClient externalApiClient,
             MessagePayloadWrapper messagePayloadWrapper,
@@ -66,6 +69,8 @@ public class ProcessingOrchestratorService {
             SigningProperties signingProperties,
             GatewayMetadataProvider gatewayMetadataProvider) {
         this.validationService = Objects.requireNonNull(validationService, "OpenApiValidationService cannot be null");
+        this.consentIdValidationService = Objects.requireNonNull(
+                consentIdValidationService, "ConsentIdValidationService cannot be null");
         this.anonymizeDataUseCase = Objects.requireNonNull(anonymizeDataUseCase, "AnonymizeDataUseCase cannot be null");
         this.externalApiClient = Objects.requireNonNull(externalApiClient, "ExternalApiClient cannot be null");
         this.messagePayloadWrapper = Objects.requireNonNull(messagePayloadWrapper, "MessagePayloadWrapper cannot be null");
@@ -134,7 +139,8 @@ public class ProcessingOrchestratorService {
             logger.info("[STEP 3] Anonymization completed | Correlation ID: {}", correlationId);
 
             logger.info("[STEP 4] Building MessageDTO | Correlation ID: {}", correlationId);
-            List<Validation> validations = convertValidations(validationResult);
+            List<Validation> validations = new ArrayList<>(convertValidations(validationResult));
+            consentIdValidationService.validate(headersDTO).ifPresent(validations::add);
             MessageDTO messageDTO = buildMessageDTO(headersDTO, anonymizedFields, exposedFields, validations, anonymizedPayload);
 
             logger.info("[STEP 5] Wrapping payload | Correlation ID: {}", correlationId);

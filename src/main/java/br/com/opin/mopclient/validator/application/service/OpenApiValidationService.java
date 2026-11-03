@@ -28,7 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Validates payloads against Open Insurance OpenAPI specifications in {@code swagger/current/}
+ * Validates payloads against Open Insurance OpenAPI specifications in {@code swagger/v2/}
  * via {@link OpenApiCurrentSpecRegistry} (MOP path = {@code servers.url} path + {@code paths} key).
  * Uses HTTP {@code operation} header and {@code httpType} (Request=request body, Response=response body).
  * {@code origin} ({@code client}/{@code server}) identifies who reports the event; it does not change the schema.

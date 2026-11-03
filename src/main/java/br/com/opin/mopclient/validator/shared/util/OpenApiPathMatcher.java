@@ -2,6 +2,9 @@ package br.com.opin.mopclient.validator.shared.util;
 
 import java.net.URI;
 import java.util.Arrays;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Utilities for MOP path resolution: {@code path_MOP = basePath + operationPath}.
@@ -9,6 +12,9 @@ import java.util.Arrays;
 public final class OpenApiPathMatcher {
 
     public static final String OPEN_INSURANCE_PREFIX = "/open-insurance/";
+
+    private static final Pattern OPEN_INSURANCE_API_VERSION =
+            Pattern.compile("(?i)^/open-insurance/[^/]+/v(\\d+)(?:/|$)");
 
     private OpenApiPathMatcher() {
     }
@@ -101,6 +107,21 @@ public final class OpenApiPathMatcher {
         } catch (Exception e) {
             return normalizePath(value.startsWith("/") ? value : "/" + value);
         }
+    }
+
+    /**
+     * API version in a MOP path {@code /open-insurance/{family}/vN/...} (consents, products-services, channels, …).
+     * Empty for PCM/ingestion paths that are not Open Insurance.
+     */
+    public static Optional<Integer> openInsuranceApiVersion(String mopPath) {
+        if (mopPath == null || mopPath.isBlank()) {
+            return Optional.empty();
+        }
+        Matcher matcher = OPEN_INSURANCE_API_VERSION.matcher(normalizePath(mopPath));
+        if (!matcher.find()) {
+            return Optional.empty();
+        }
+        return Optional.of(Integer.parseInt(matcher.group(1)));
     }
 
     /**

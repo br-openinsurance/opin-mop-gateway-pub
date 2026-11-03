@@ -61,6 +61,6 @@ class OpenApiSpecPhaseCatalogTest {
         registry.loadAllSpecs();
         var resolution = registry.resolve("/open-insurance/customers/v2/personal/identifications");
         assertEquals(OpenInsurancePhase.FASE_2, resolution.orElseThrow().phase());
-        assertEquals("customers.yaml", resolution.orElseThrow().sourceFile());
+        assertEquals("customers_v2.yaml", resolution.orElseThrow().sourceFile());
     }
 }

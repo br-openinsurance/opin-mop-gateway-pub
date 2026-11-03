@@ -33,8 +33,8 @@ class OpenApiSpecCompatibilityPatcherTest {
     }
 
     private static OpenApi3 parseCustomersSpec() throws Exception {
-        try (InputStream inputStream = new ClassPathResource("swagger/current/customers.yaml").getInputStream()) {
-            return new OpenApi3Parser().parse(FileUtils.inputStreamToFile(inputStream, "customers.yaml"), false);
+        try (InputStream inputStream = new ClassPathResource("swagger/v2/customers_v2.yaml").getInputStream()) {
+            return new OpenApi3Parser().parse(FileUtils.inputStreamToFile(inputStream, "customers_v2.yaml"), false);
         }
     }
 

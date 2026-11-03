@@ -27,16 +27,16 @@ class OpenApiCurrentSpecRegistryTest {
 
         var resolution = lazyRegistry.resolve("/open-insurance/customers/v2/personal/identifications");
         assertTrue(resolution.isPresent());
-        assertEquals(1, lazyRegistry.loadedSpecFileCount(), "only customers.yaml should be parsed");
-        assertEquals("customers.yaml", resolution.get().sourceFile());
+        assertEquals(1, lazyRegistry.loadedSpecFileCount(), "only customers_v2.yaml should be parsed");
+        assertEquals("customers_v2.yaml", resolution.get().sourceFile());
         assertTrue(lazyRegistry.routeCount() > 0);
     }
 
     @Test
-    @DisplayName("loads modular specs from swagger/current")
+    @DisplayName("loads modular specs from swagger/v2")
     void loadsModularSpecs() {
-        assertTrue(registry.loadedSpecFileCount() > 0, "expected spec files loaded from swagger/current/");
-        assertTrue(registry.routeCount() > 0, "expected routes indexed from swagger/current/");
+        assertTrue(registry.loadedSpecFileCount() > 0, "expected spec files loaded from swagger/v2/");
+        assertTrue(registry.routeCount() > 0, "expected routes indexed from swagger/v2/");
         assertTrue(registry.failedSpecFiles().isEmpty(), "no spec file should fail to load: " + registry.failedSpecFiles());
     }
 
@@ -45,7 +45,7 @@ class OpenApiCurrentSpecRegistryTest {
     void resolvesCustomersV2PersonalIdentifications() {
         var resolution = registry.resolve("/open-insurance/customers/v2/personal/identifications");
         assertTrue(resolution.isPresent());
-        assertEquals("customers.yaml", resolution.get().sourceFile());
+        assertEquals("customers_v2.yaml", resolution.get().sourceFile());
         assertEquals("/open-insurance/customers/v2", resolution.get().basePath());
         assertEquals("/personal/identifications", resolution.get().relativePath());
         assertEquals("/personal/identifications", resolution.get().pathTemplate());
@@ -77,6 +77,25 @@ class OpenApiCurrentSpecRegistryTest {
         assertTrue(resolution.isPresent());
         assertEquals("business.yaml", resolution.get().sourceFile());
         assertEquals("/business", resolution.get().relativePath());
+        assertEquals("/open-insurance/products-services/v1", resolution.get().basePath());
+    }
+
+    @Test
+    @DisplayName("open-insurance v2 does not use the v1 spec")
+    void resolvesBusinessV2FromV2Folder() {
+        var resolution = registry.resolve("/open-insurance/products-services/v2/business");
+        assertTrue(resolution.isPresent());
+        assertEquals("business_v2.yaml", resolution.get().sourceFile());
+        assertEquals("/open-insurance/products-services/v2", resolution.get().basePath());
+    }
+
+    @Test
+    @DisplayName("open-insurance v3 does not use the v1 or v2 spec")
+    void resolvesBusinessV3FromV3Folder() {
+        var resolution = registry.resolve("/open-insurance/products-services/v3/business");
+        assertTrue(resolution.isPresent());
+        assertEquals("business_v3.yaml", resolution.get().sourceFile());
+        assertEquals("/open-insurance/products-services/v3", resolution.get().basePath());
     }
 
     @Test
@@ -91,11 +110,11 @@ class OpenApiCurrentSpecRegistryTest {
     }
 
     @Test
-    @DisplayName("falls back to swagger/version when current has no matching path")
+    @DisplayName("falls back to swagger/v1 when current has no matching path")
     void fallsBackToVersionFolderWhenCurrentDoesNotMatch() {
         OpenApiCurrentSpecRegistry lazyRegistry = new OpenApiCurrentSpecRegistry();
         var resolution = lazyRegistry.resolve("/open-insurance/customers/v1/personal/identifications");
-        assertTrue(resolution.isPresent(), "customers v1 must resolve from swagger/version/");
+        assertTrue(resolution.isPresent(), "customers v1 must resolve from swagger/v1/");
         assertEquals("customers_v1.yaml", resolution.get().sourceFile());
         assertEquals("/open-insurance/customers/v1", resolution.get().basePath());
         assertEquals("/personal/identifications", resolution.get().pathTemplate());
@@ -104,7 +123,7 @@ class OpenApiCurrentSpecRegistryTest {
     }
 
     @Test
-    @DisplayName("prefers swagger/current over swagger/version for the same newer path")
+    @DisplayName("prefers swagger/v2 over swagger/v1 for the same newer path")
     void prefersCurrentOverVersionFolder() {
         var resolution = registry.resolve("/open-insurance/consents/v3/consents");
         assertTrue(resolution.isPresent());
@@ -112,10 +131,10 @@ class OpenApiCurrentSpecRegistryTest {
     }
 
     @Test
-    @DisplayName("falls back to consents v1 from swagger/version")
+    @DisplayName("falls back to consents v1 from swagger/v1")
     void fallsBackToConsentsV1FromVersionFolder() {
         var resolution = registry.resolve("/open-insurance/consents/v1/consents");
-        assertTrue(resolution.isPresent(), "consents v1 must resolve from swagger/version/");
+        assertTrue(resolution.isPresent(), "consents v1 must resolve from swagger/v1/");
         assertEquals("consents_v1.yaml", resolution.get().sourceFile());
         assertEquals("/open-insurance/consents/v1", resolution.get().basePath());
     }

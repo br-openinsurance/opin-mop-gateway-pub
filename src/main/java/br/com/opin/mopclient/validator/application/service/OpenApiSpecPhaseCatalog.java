@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Maps {@code swagger/current/} spec files and MOP paths to Open Insurance phases,
+ * Maps {@code swagger/v2/} spec files and MOP paths to Open Insurance phases,
  * aligned with the official wiki.
  */
 final class OpenApiSpecPhaseCatalog {
@@ -103,12 +103,12 @@ final class OpenApiSpecPhaseCatalog {
     }
 
     private static OpenInsurancePhase phaseForFileNameHeuristic(String fileName) {
-        if (fileName.startsWith("quote-") || fileName.equals("claim-notification.yaml")
-                || fileName.equals("endorsement.yaml") || fileName.equals("dynamic-fields.yaml")
-                || fileName.equals("webhook.yaml")) {
+        if (fileName.startsWith("quote-") || fileName.startsWith("claim-notification")
+                || fileName.startsWith("endorsement") || fileName.startsWith("dynamic-fields")
+                || fileName.startsWith("webhook")) {
             return OpenInsurancePhase.FASE_3;
         }
-        if (fileName.startsWith("insurance-") || fileName.equals("customers.yaml")) {
+        if (fileName.startsWith("insurance-") || fileName.startsWith("customers")) {
             return OpenInsurancePhase.FASE_2;
         }
         if (fileName.startsWith("consents_") || fileName.startsWith("resources_")) {
@@ -124,12 +124,16 @@ final class OpenApiSpecPhaseCatalog {
         registerFase1(index,
                 "data_channels.yaml",
                 "intermediary.yaml",
+                "intermediary_v2.yaml",
+                "intermediary_v3.yaml",
                 "referenced-network.yaml",
                 "assistance-general-assets.yaml",
                 "auto-extended-warranty.yaml",
                 "auto-insurance.yaml",
                 "business.yaml",
                 "capitalization-title.yaml",
+                "capitalization-title_v2.yaml",
+                "capitalization-title_v3.yaml",
                 "condominium.yaml",
                 "cyber-risk.yaml",
                 "directors-officers-liability.yaml",
@@ -149,7 +153,12 @@ final class OpenApiSpecPhaseCatalog {
                 "lost-profit.yaml",
                 "named-operational-risks.yaml",
                 "pension-plan.yaml",
+                "pension-plan_v2.yaml",
+                "pension-plan_v3.yaml",
                 "person.yaml",
+                "person_v1.yaml",
+                "person_v2.yaml",
+                "person_v3.yaml",
                 "private-guarantee.yaml",
                 "public-guarantee.yaml",
                 "rent-guarantee.yaml",
@@ -159,46 +168,106 @@ final class OpenApiSpecPhaseCatalog {
 
         // Fase 2 — https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/786475
         registerFase2(index,
-                "customers.yaml",
-                "insurance-acceptance-and-branches-abroad.yaml",
-                "insurance-auto.yaml",
-                "insurance-capitalization-title.yaml",
-                "insurance-financial-assistance.yaml",
-                "insurance-financial-risk.yaml",
-                "insurance-housing.yaml",
-                "insurance-life-pension.yaml",
-                "insurance-patrimonial.yaml",
-                "insurance-pension-plan.yaml",
-                "insurance-person.yaml",
-                "insurance-responsibility.yaml",
-                "insurance-rural.yaml",
-                "insurance-transport.yaml");
+                "customers_v1.yaml",
+                "customers_v2.yaml",
+                "customers_v3.yaml",
+                "insurance-acceptance-and-branches-abroad_v1.yaml",
+                "insurance-acceptance-and-branches-abroad_v2.yaml",
+                "insurance-acceptance-and-branches-abroad_v3.yaml",
+                "insurance-auto_v1.yaml",
+                "insurance-auto_v2.yaml",
+                "insurance-auto_v3.yaml",
+                "insurance-capitalization-title_v1.yaml",
+                "insurance-capitalization-title_v2.yaml",
+                "insurance-capitalization-title_v3.yaml",
+                "insurance-financial-assistance_v1.yaml",
+                "insurance-financial-assistance_v2.yaml",
+                "insurance-financial-assistance_v3.yaml",
+                "insurance-financial-risk_v1.yaml",
+                "insurance-financial-risk_v2.yaml",
+                "insurance-financial-risk_v3.yaml",
+                "insurance-housing_v1.yaml",
+                "insurance-housing_v2.yaml",
+                "insurance-housing_v3.yaml",
+                "insurance-life-pension_v1.yaml",
+                "insurance-life-pension_v2.yaml",
+                "insurance-life-pension_v3.yaml",
+                "insurance-patrimonial_v1.yaml",
+                "insurance-patrimonial_v2.yaml",
+                "insurance-patrimonial_v3.yaml",
+                "insurance-pension-plan_v1.yaml",
+                "insurance-pension-plan_v2.yaml",
+                "insurance-pension-plan_v3.yaml",
+                "insurance-person_v1.yaml",
+                "insurance-person_v2.yaml",
+                "insurance-person_v3.yaml",
+                "insurance-responsibility_v1.yaml",
+                "insurance-responsibility_v2.yaml",
+                "insurance-responsibility_v3.yaml",
+                "insurance-rural_v1.yaml",
+                "insurance-rural_v2.yaml",
+                "insurance-rural_v3.yaml",
+                "insurance-transport_v1.yaml",
+                "insurance-transport_v2.yaml",
+                "insurance-transport_v3.yaml");
 
-        // Fases 2 e 3 (transversal)
+        // Consents/Resources: wiki Current = v3, Retired = v2; v1 permanece historico
         register(index, OpenInsurancePhase.FASE_2_AND_3,
+                "consents_v1.yaml",
                 "consents_v2.yaml",
                 "consents_v3.yaml",
+                "resources_v1.yaml",
                 "resources_v2.yaml",
                 "resources_v3.yaml");
 
         // Fase 3 — https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/4391146
         registerFase3(index,
-                "claim-notification.yaml",
-                "dynamic-fields.yaml",
-                "endorsement.yaml",
-                "quote-acceptance-and-branches-abroad.yaml",
-                "quote-auto.yaml",
-                "quote-capitalization-title.yaml",
-                "quote-financial-risk.yaml",
-                "quote-housing.yaml",
-                "quote-life-pension.yaml",
-                "quote-life-pension-withdrawal.yaml",
-                "quote-patrimonial.yaml",
-                "quote-person.yaml",
-                "quote-responsibility.yaml",
-                "quote-rural.yaml",
-                "quote-transport.yaml",
-                "webhook.yaml");
+                "claim-notification_v1.yaml",
+                "claim-notification_v2.yaml",
+                "claim-notification_v3.yaml",
+                "dynamic-fields_v1.yaml",
+                "dynamic-fields_v2.yaml",
+                "dynamic-fields_v3.yaml",
+                "endorsement_v1.yaml",
+                "endorsement_v2.yaml",
+                "quote-acceptance-and-branches-abroad_v1.yaml",
+                "quote-acceptance-and-branches-abroad_v2.yaml",
+                "quote-acceptance-and-branches-abroad_v3.yaml",
+                "quote-auto_v1.yaml",
+                "quote-auto_v2.yaml",
+                "quote-auto_v3.yaml",
+                "quote-capitalization-title_v1.yaml",
+                "quote-capitalization-title_v2.yaml",
+                "quote-capitalization-title_v3.yaml",
+                "quote-financial-risk_v1.yaml",
+                "quote-financial-risk_v2.yaml",
+                "quote-financial-risk_v3.yaml",
+                "quote-housing_v1.yaml",
+                "quote-housing_v2.yaml",
+                "quote-housing_v3.yaml",
+                "quote-life-pension_v1.yaml",
+                "quote-life-pension_v2.yaml",
+                "quote-life-pension_v3.yaml",
+                "quote-life-pension-withdrawal_v1.yaml",
+                "quote-life-pension-withdrawal_v2.yaml",
+                "quote-life-pension-withdrawal_v3.yaml",
+                "quote-patrimonial_v1.yaml",
+                "quote-patrimonial_v2.yaml",
+                "quote-patrimonial_v3.yaml",
+                "quote-person_v1.yaml",
+                "quote-person_v2.yaml",
+                "quote-person_v3.yaml",
+                "quote-responsibility_v1.yaml",
+                "quote-responsibility_v2.yaml",
+                "quote-responsibility_v3.yaml",
+                "quote-rural_v1.yaml",
+                "quote-rural_v2.yaml",
+                "quote-rural_v3.yaml",
+                "quote-transport_v1.yaml",
+                "quote-transport_v2.yaml",
+                "quote-transport_v3.yaml",
+                "webhook.yaml",
+                "webhook_v2.yaml");
 
         // Infraestrutura PCM (ingresso próprio, fora do header path MOP)
         register(index, OpenInsurancePhase.INTERNAL,

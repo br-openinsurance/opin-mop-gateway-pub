@@ -1,7 +1,7 @@
 package br.com.opin.mopclient.validator.application.service;
 
 /**
- * Open Insurance implementation phase for specs under {@code swagger/current/}.
+ * Open Insurance implementation phase for specs under {@code swagger/v2/}.
  *
  * @see <a href="https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/753678">Fase 1 - Dados Abertos</a>
  * @see <a href="https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/786475">Fase 2 - Dados Relacionados à Movimentações</a>

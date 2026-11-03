@@ -1,4 +1,4 @@
-# Mapeamento `swagger/current/` × Fases Open Insurance
+# Mapeamento `swagger/v1|v2|v3/` × Fases Open Insurance
 
 Referência alinhada à [Área do Desenvolvedor — Open Insurance Brasil](https://opinbrasil.atlassian.net/wiki/spaces/RDD/) e aos grupos de endpoints documentados em `ingestion.yaml`.
 
@@ -20,7 +20,9 @@ Implementação em código: `OpenApiSpecPhaseCatalog` + `OpenInsurancePhase`.
 
 Canais de atendimento + catálogo aberto de produtos (`products-services`).
 
-| Arquivo `swagger/current/` | API (wiki) | Prefixo MOP típico |
+Alinhamento à [wiki Fase 1](https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/753678/Fase+1+-+Dados+Abertos): **Retired** em `swagger/v1/`, **Current 2.0.0** em `swagger/v2/` (`*_v2.yaml`), **Certifying 3.0.0** em `swagger/v3/` (`*_v3.yaml`). Named-operational-risks e Global-banking seguem só o que a wiki publica (sem Current).
+
+| Arquivo (Retired `v1/`) | API (wiki) | Prefixo MOP típico |
 |----------------------------|------------|-------------------|
 | `data_channels.yaml` | Data Channels | `/open-insurance/channels/v1/branches`, `/electronic-channels`, `/phone-channels` |
 | `intermediary.yaml` | Intermediary | `/open-insurance/channels/v1/intermediary/{countrySubDivision}` |
@@ -49,7 +51,7 @@ Canais de atendimento + catálogo aberto de produtos (`products-services`).
 | `lost-profit.yaml` | Lost-profit | `.../lost-profit` |
 | `named-operational-risks.yaml` | Named-operational-risks | `.../named-operational-risks` |
 | `pension-plan.yaml` | Pension-plan | `.../pension-plan` |
-| `person.yaml` | Person | `.../person` |
+| `person_v1.yaml` | Person | `.../person` |
 | `private-guarantee.yaml` | Private-guarantee | `.../private-guarantee` |
 | `public-guarantee.yaml` | Public-guarantee | `.../public-guarantee` |
 | `rent-guarantee.yaml` | Rent-guarantee | `.../rent-guarantee` |
@@ -63,22 +65,24 @@ Canais de atendimento + catálogo aberto de produtos (`products-services`).
 
 Dados cadastrais e de contratos (compartilhamento com consentimento).
 
-| Arquivo | API (wiki) | Exemplo path MOP |
+Alinhamento à [wiki Fase 2](https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/786475/Fase+2+-+Dados+Relacionados+Movimenta+es): **Retired 1.x** em `swagger/v1/` (`*_v1.yaml`), **Current 2.0.0** em `swagger/v2/` (`*_v2.yaml`), **Developing 3.0.0** em `swagger/v3/` (`*_v3.yaml`). Consents e Resources são exceção: **Current = 3.0.0** (`v3`), **Retired = 2.x** (`v2`).
+
+| Arquivo Current (`v2/`) | API (wiki) | Exemplo path MOP |
 |---------|------------|------------------|
-| `customers.yaml` | Customers | `/open-insurance/customers/v2/personal/identifications` |
-| `insurance-acceptance-and-branches-abroad.yaml` | Acceptance and Branches Abroad | `.../insurance-acceptance-and-branches-abroad/v2/.../policy-info` |
-| `insurance-auto.yaml` | Auto | `.../insurance-auto/v1/.../premium` |
-| `insurance-capitalization-title.yaml` | Capitalization Title | `.../insurance-capitalization-title/v1/.../plans` |
-| `insurance-financial-assistance.yaml` | Financial Assistance | `.../insurance-financial-assistance/v1/.../contracts` |
-| `insurance-financial-risk.yaml` | Financial Risk | `.../insurance-financial-risk/v2/.../claim` |
-| `insurance-housing.yaml` | Housing | `.../insurance-housing/v1/.../policy-info` |
-| `insurance-life-pension.yaml` | Life Pension | `.../insurance-life-pension/v1/.../movements` |
-| `insurance-patrimonial.yaml` | Patrimonial | `.../insurance-patrimonial/v2/.../premium` |
-| `insurance-pension-plan.yaml` | Pension Plan | `.../insurance-pension-plan/v1/.../withdrawals` |
-| `insurance-person.yaml` | Person | `.../insurance-person/v1/.../claim` |
-| `insurance-responsibility.yaml` | Responsibility | `.../insurance-responsibility/v2/.../policy-info` |
-| `insurance-rural.yaml` | Rural | `.../insurance-rural/v1/.../policy-info` |
-| `insurance-transport.yaml` | Transport | `.../insurance-transport/v2/.../premium` |
+| `customers_v2.yaml` | Customers | `/open-insurance/customers/v2/personal/identifications` |
+| `insurance-acceptance-and-branches-abroad_v2.yaml` | Acceptance and Branches Abroad | `.../insurance-acceptance-and-branches-abroad/v2/.../policy-info` |
+| `insurance-auto_v2.yaml` | Auto | `.../insurance-auto/v2/.../premium` |
+| `insurance-capitalization-title_v2.yaml` | Capitalization Title | `.../insurance-capitalization-title/v2/.../plans` |
+| `insurance-financial-assistance_v2.yaml` | Financial Assistance | `.../insurance-financial-assistance/v2/.../contracts` |
+| `insurance-financial-risk_v2.yaml` | Financial Risk | `.../insurance-financial-risk/v2/.../claim` |
+| `insurance-housing_v2.yaml` | Housing | `.../insurance-housing/v2/.../policy-info` |
+| `insurance-life-pension_v2.yaml` | Life Pension | `.../insurance-life-pension/v2/.../movements` |
+| `insurance-patrimonial_v2.yaml` | Patrimonial | `.../insurance-patrimonial/v2/.../premium` |
+| `insurance-pension-plan_v2.yaml` | Pension Plan | `.../insurance-pension-plan/v2/.../withdrawals` |
+| `insurance-person_v2.yaml` | Person | `.../insurance-person/v2/.../claim` |
+| `insurance-responsibility_v2.yaml` | Responsibility | `.../insurance-responsibility/v2/.../policy-info` |
+| `insurance-rural_v2.yaml` | Rural | `.../insurance-rural/v2/.../policy-info` |
+| `insurance-transport_v2.yaml` | Transport | `.../insurance-transport/v2/.../premium` |
 
 ---
 
@@ -97,24 +101,26 @@ Dados cadastrais e de contratos (compartilhamento com consentimento).
 
 Cotação, contratação, sinistro, endosso e webhooks.
 
-| Arquivo | API (wiki) | Exemplo path MOP |
+Alinhamento à [wiki Fase 3](https://opinbrasil.atlassian.net/wiki/spaces/RDD/pages/4391146/Fase+3+-+Servi+os+de+Inicia+o+de+Movimenta+o): **Retired** em `v1/`, **Current 2.0.0** em `v2/`, **Developing 3.0.0** em `v3/`. Endorsement Developing é 2.0.1 (sem `v3`). Notifications só Retired (`v1/notifications.yaml`). Webhook Current em `webhook_v2.yaml`.
+
+| Arquivo Current (`v2/`) | API (wiki) | Exemplo path MOP |
 |---------|------------|------------------|
-| `claim-notification.yaml` | Claim Notification | `/open-insurance/claim-notification/v2/request/damage/{consentId}` |
-| `dynamic-fields.yaml` | Dynamic Fields | `/open-insurance/dynamic-fields/v1/...` |
-| `endorsement.yaml` | Endorsement | `/open-insurance/endorsement/v1/request/{consentId}` |
-| `quote-patrimonial.yaml` | Quote Patrimonial | `/open-insurance/quote-patrimonial/v2/home/request` |
-| `quote-acceptance-and-branches-abroad.yaml` | Quote Acceptance And Branches Abroad | `.../quote-acceptance-and-branches-abroad/v2/lead/request` |
-| `quote-auto.yaml` | Quote Auto | `.../quote-auto/v1/request/{consentId}` |
-| `quote-financial-risk.yaml` | Quote Financial Risk | `.../quote-financial-risk/v2/lead/request` |
-| `quote-housing.yaml` | Quote Housing | `.../quote-housing/v1/lead/request` |
-| `quote-responsibility.yaml` | Quote Responsibility | `.../quote-responsibility/v2/lead/request` |
-| `quote-rural.yaml` | Quote Rural | `.../quote-rural/v1/lead/request` |
-| `quote-transport.yaml` | Quote Transport | `.../quote-transport/v1/lead/request` |
-| `quote-capitalization-title.yaml` | API de Capitalização - Contratação | `.../quote-capitalization-title/v1/request` |
-| `quote-person.yaml` | API de Pessoas - Contratação | `.../quote-person/v1/life/request` |
-| `quote-life-pension.yaml` | API de Previdência - Contratação | `/open-insurance/contract-life-pension/v1/request` |
-| `quote-life-pension-withdrawal.yaml` | API Resgate – Previdência e Capitalização | `/open-insurance/withdrawal/v1/pension/request` |
-| `webhook.yaml` | Webhook / Notifications | `/open-insurance/webhook/v1/quote/.../quote-status` |
+| `claim-notification_v2.yaml` | Claim Notification | `/open-insurance/claim-notification/v2/request/damage/{consentId}` |
+| `dynamic-fields_v2.yaml` | Dynamic Fields | `/open-insurance/dynamic-fields/v2/...` |
+| `endorsement_v2.yaml` | Endorsement | `/open-insurance/endorsement/v2/request/{consentId}` |
+| `quote-patrimonial_v2.yaml` | Quote Patrimonial | `/open-insurance/quote-patrimonial/v2/home/request` |
+| `quote-acceptance-and-branches-abroad_v2.yaml` | Quote Acceptance And Branches Abroad | `.../quote-acceptance-and-branches-abroad/v2/lead/request` |
+| `quote-auto_v2.yaml` | Quote Auto | `.../quote-auto/v2/request/{consentId}` |
+| `quote-financial-risk_v2.yaml` | Quote Financial Risk | `.../quote-financial-risk/v2/lead/request` |
+| `quote-housing_v2.yaml` | Quote Housing | `.../quote-housing/v2/lead/request` |
+| `quote-responsibility_v2.yaml` | Quote Responsibility | `.../quote-responsibility/v2/lead/request` |
+| `quote-rural_v2.yaml` | Quote Rural | `.../quote-rural/v2/lead/request` |
+| `quote-transport_v2.yaml` | Quote Transport | `.../quote-transport/v2/lead/request` |
+| `quote-capitalization-title_v2.yaml` | API de Capitalização - Contratação | `.../quote-capitalization-title/v2/request` |
+| `quote-person_v2.yaml` | API de Pessoas - Contratação | `.../quote-person/v2/life/request` |
+| `quote-life-pension_v2.yaml` | API de Previdência - Contratação | `/open-insurance/contract-life-pension/v2/request` |
+| `quote-life-pension-withdrawal_v2.yaml` | API Resgate – Previdência e Capitalização | `/open-insurance/withdrawal/v2/pension/request` |
+| `webhook_v2.yaml` | Webhook | `/open-insurance/webhook/v2/quote/.../quote-status` |
 
 ---
 

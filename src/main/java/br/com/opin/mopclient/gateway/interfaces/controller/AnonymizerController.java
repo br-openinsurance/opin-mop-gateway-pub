@@ -72,7 +72,9 @@ public class AnonymizerController {
      * If the body parses to a JSON array or any non-object root, the request is rejected with HTTP 400
      * (one business event per request — no batch arrays).
      * Required headers: X-Correlation-Id (correlationId), origin (client/server), path, operation, httpType.
-     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin, clientSSId, serverASId. Opcional: X-Mop-Reportid (gerado se ausente).
+     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin, clientSSId, serverASId,
+     * consentId / consent_id (obrigatório em Response 2xx de fases 2/3, salvo exceções de webhook).
+     * Opcional: X-Mop-Reportid (gerado se ausente).
      * Response does not include trace object; trace is only present in the final JSON (MessageDTO) sent internally.
      *
      * @param requestBody    JSON payload (can be null or empty)
@@ -85,6 +87,7 @@ public class AnonymizerController {
      * @param traceOrigin      Trace event origin, e.g. CLIENT (optional)
      * @param clientSSId     Client SS identifier - receiver (optional)
      * @param serverASId     Server AS identifier - transmitter (optional)
+     * @param consentId      Consent identifier (optional header; also accepts {@code consent_id})
      * @param headers        All request headers
      * @return ResponseEntity with delivered (200), accepted-for-retry (202) or error (400/500)
      */
@@ -100,6 +103,8 @@ public class AnonymizerController {
             @RequestHeader(value = TRACE_ORIGIN, required = false) String traceOrigin,
             @RequestHeader(value = CLIENT_SS_ID, required = false) String clientSSId,
             @RequestHeader(value = SERVER_AS_ID, required = false) String serverASId,
+            @RequestHeader(value = CONSENT_ID, required = false) String consentId,
+            @RequestHeader(value = CONSENT_ID_SNAKE, required = false) String consentIdSnake,
             @RequestHeader Map<String, String> headers) {
 
         LOGGER.debug("Received POST request. Payload length: {}",
@@ -131,10 +136,13 @@ public class AnonymizerController {
             }
             String jsonPayload = jsonParser.toJsonString(jsonNode);
 
+            String resolvedConsentId = (consentId != null && !consentId.isBlank())
+                    ? consentId
+                    : consentIdSnake;
             RequestHeadersDTO headersDTO = headersBuilder.build(
                     correlationId, origin, path, operation, httpType, statusCode,
                     traceOrigin,
-                    headers, clientSSId, serverASId);
+                    headers, clientSSId, serverASId, resolvedConsentId);
 
             // Process request through unified flow: validation -> anonymization -> external API
             ProcessingResult processingResult = orchestratorService.processRequest(

@@ -12,13 +12,13 @@ API HTTP **auto-hospedada** que cada participante do **Open Insurance Brasil** i
 > **Explicação detalhada:** `[docs/ALERTA_HEADERS_README.md](docs/ALERTA_HEADERS_README.md)`
 
 > [!NOTE]
-> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v1.0.8`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v1.0.9`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.8
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
 > ```
 >
-> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v1-0-8)`.
+> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v1-0-9)`.
 
 > [!IMPORTANT]
 > Este repositório **substitui** os antigos `mop-client-data-validator-pub` e `opin-mop-client-anonymization-pub`. Não é necessário implantar/configurar aqueles componentes — basta atualizar a imagem deste gateway.
@@ -94,10 +94,10 @@ Em produção, o **MOP Client** pode ser implantado com o **Helm Chart** publica
 - **[Instalação via Helm —](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/feat/mop-client-install/docs/INSTALA_MOP_CLIENT.md)** `INSTALA_MOP_CLIENT.md` (branch `feat/mop-client-install`)
 - Resumo e links neste repositório: `[docs/INSTALACAO.md](docs/INSTALACAO.md)`
 
-Imagem Docker de **produção** (GHCR, release **1.0.8**, branch `main`):
+Imagem Docker de **produção** (GHCR, release **1.0.9**, branch `main`):
 
 ```bash
-docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.8
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
 ```
 
 > Homologação/sandbox: use a tag `develop` — ver [Início rápido](#início-rápido--rodando-em-até-10-minutos).
@@ -434,6 +434,7 @@ Seu cliente HTTP **precisa** lidar com ambos os formatos.
 | `operation`        | Verbo HTTP da operação original.                                                          | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, `TRACE`.                                                                                                                                 | `POST`                                 |
 | `httpType`         | Tipo da mensagem HTTP no fluxo MOP.                                                       | `Request` ou `Response` (case-insensitive). Independente de `origin`. `Request` valida requestBody; `Response` valida response e exige `statusCode`.                                                 | `Request`                              |
 | `statusCode`       | Código HTTP da mensagem original.                                                         | **Condicional:** opcional quando `httpType=Request`; **obrigatório** quando `httpType=Response` (100–599). Com `Response`, use o status da **spec Open Insurance** (ex.: `201` no POST consents v3). | `201`                                  |
+| `consentId` / `consent_id` | Identificador do consentimento no **rastreio** (`POST /anonymize/data`). | **Obrigatório** em **Server Response** e **Client Response** das APIs de **fases 2 e 3** com `statusCode` entre **200 e 299** (exceto webhooks cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`). Aceita os dois nomes de header; ecoado em `request.header.consentId` e `trace.consentId`. Ausência gera inconsistência `MISSING_CONSENT_ID` em `validations` (sem HTTP 400; sem bloquear o envio ao MOP). Não exigido em Request, fora de 2xx, fase 1, **nem no funil** (`POST /data-funil-consents`). | `urn:opin:consent-abc` |
 
 
 
@@ -499,6 +500,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
   -H "origin: server" \
   -H "httpType: Response" \
   -H "statusCode: 201" \
+  -H "consentId: urn:prudential:C1DD93123" \
   -H "path: /open-insurance/consents/v3/consents" \
   -H "operation: POST" \
   -H "Content-Type: application/json" \
@@ -863,11 +865,11 @@ Documentação completa: [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).
 - `[docs/REPROCESSAMENTO.md](docs/REPROCESSAMENTO.md)` — fila de retry, caches, retentativas, DLQ.
 - `[docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md)` — funil de consentimentos (PCM): contrato, steps e collection.
 - `[docs/ALERTA_HEADERS_README.md](docs/ALERTA_HEADERS_README.md)` — **alerta:** headers da aplicação (FAPI) × headers MOP × validação por produto.
-- `[docs/PATH_MOP_HEADER.md](docs/PATH_MOP_HEADER.md)` — fórmula do header `path` e specs em `swagger/current/`.
+- `[docs/PATH_MOP_HEADER.md](docs/PATH_MOP_HEADER.md)` — fórmula do header `path` e specs em `swagger/v2/`.
 - `[wiki.md](wiki.md#varreduras-de-vulnerabilidade)` — varreduras de vulnerabilidade (Trivy, Tenable).
 - `[wiki.md](wiki.md)` — arquitetura interna.
 - `[src/main/resources/mop-gateway-api-specification.yml](src/main/resources/mop-gateway-api-specification.yml)` — contrato HTTP do gateway.
-- `[src/main/resources/swagger/current/](src/main/resources/swagger/current/)` — specs Open Insurance usadas na validação.
+- `[src/main/resources/swagger/v2/](src/main/resources/swagger/v2/)` — specs Open Insurance usadas na validação.
 
 
 

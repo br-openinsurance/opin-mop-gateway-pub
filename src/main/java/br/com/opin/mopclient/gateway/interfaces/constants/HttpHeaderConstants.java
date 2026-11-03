@@ -38,4 +38,13 @@ public final class HttpHeaderConstants {
     /** Header name for traceOrigin (trace event origin, e.g. CLIENT). */
     public static final String TRACE_ORIGIN = "traceOrigin";
 
+    /**
+     * Consent identifier for transactional phase 2/3 events ({@code consentId} / {@code consent_id}).
+     * Required on Response events with HTTP 2xx when applicability rules match.
+     */
+    public static final String CONSENT_ID = "consentId";
+
+    /** Alternate snake_case form accepted for {@link #CONSENT_ID}. */
+    public static final String CONSENT_ID_SNAKE = "consent_id";
+
 }

@@ -14,22 +14,26 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("swagger/current integrity")
+@DisplayName("swagger/v3+v2 integrity")
 class SwaggerCurrentSpecsIntegrityTest {
 
-    private static final String CURRENT_SPECS_PATTERN = "classpath*:swagger/current/*.yaml";
+    private static final String V3_SPECS_PATTERN = "classpath*:swagger/v3/*.yaml";
+    private static final String V2_SPECS_PATTERN = "classpath*:swagger/v2/*.yaml";
 
     static Stream<String> swaggerCurrentYamlFiles() throws Exception {
-        Resource[] resources = new PathMatchingResourcePatternResolver().getResources(CURRENT_SPECS_PATTERN);
-        assertTrue(resources.length > 0, "expected swagger/current/*.yaml resources on the test classpath");
-        return Stream.of(resources)
+        PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+        Resource[] v3 = resolver.getResources(V3_SPECS_PATTERN);
+        Resource[] v2 = resolver.getResources(V2_SPECS_PATTERN);
+        assertTrue(v3.length + v2.length > 0, "expected swagger/v3 or swagger/v2 yaml resources on the test classpath");
+        return Stream.concat(Stream.of(v3), Stream.of(v2))
                 .map(Resource::getFilename)
+                .filter(fileName -> fileName != null)
                 .filter(fileName -> !OpenApiSpecPhaseCatalog.excludedFromOpenInsuranceValidation(fileName))
                 .sorted();
     }
 
     @Test
-    @DisplayName("registry loads every swagger/current yaml without failures")
+    @DisplayName("registry loads every swagger/v3+v2 yaml without failures")
     void registryLoadsAllSpecs() {
         OpenApiCurrentSpecRegistry registry = new OpenApiCurrentSpecRegistry();
         assertDoesNotThrow(registry::loadAllSpecs);
@@ -40,11 +44,14 @@ class SwaggerCurrentSpecsIntegrityTest {
 
     @ParameterizedTest(name = "parses {0}")
     @MethodSource("swaggerCurrentYamlFiles")
-    @DisplayName("each swagger/current yaml parses with openapi4j")
+    @DisplayName("each swagger/v3|v2 yaml parses with openapi4j")
     void eachYamlParses(String fileName) throws Exception {
-        Resource resource = new PathMatchingResourcePatternResolver()
-                .getResource("classpath:swagger/current/" + fileName);
-        assertTrue(resource.exists(), fileName + " must exist on classpath");
+        PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+        Resource resource = resolver.getResource("classpath:swagger/v3/" + fileName);
+        if (!resource.exists()) {
+            resource = resolver.getResource("classpath:swagger/v2/" + fileName);
+        }
+        assertTrue(resource.exists(), fileName + " must exist on classpath under swagger/v3 or swagger/v2");
 
         try (InputStream inputStream = resource.getInputStream()) {
             var openApi = new OpenApi3Parser().parse(FileUtils.inputStreamToFile(inputStream, fileName), true);

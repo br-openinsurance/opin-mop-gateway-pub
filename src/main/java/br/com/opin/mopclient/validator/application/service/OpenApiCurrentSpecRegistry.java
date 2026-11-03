@@ -20,10 +20,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Resolves modular Open Insurance specs from {@code swagger/current/}, then {@code swagger/version/}.
+ * Resolves modular Open Insurance specs from {@code swagger/v3/}, {@code swagger/v2/} and {@code swagger/v1/}.
  * <p>
- * Newest specs in {@code current/} are tried first. If the MOP path does not match
- * ({@code Operation path not found}), older official specs in {@code version/} are used as fallback.
+ * Paths {@code /open-insurance/.../vN/...} are resolved only against {@code swagger/vN/}, so a v1
+ * request keeps the original spec and is not validated with a v2/v3 copy. Paths outside Open Insurance
+ * (PCM ingestion, etc.) keep the previous order: v3, then v2, then v1.
  */
 @Component
 public class OpenApiCurrentSpecRegistry {
@@ -32,10 +33,12 @@ public class OpenApiCurrentSpecRegistry {
     /**
      * {@code classpath*:} scans every classpath root (required for Spring Boot fat JARs).
      */
-    private static final String CURRENT_SPECS_PATTERN = "classpath*:swagger/current/*.yaml";
-    private static final String VERSION_SPECS_PATTERN = "classpath*:swagger/version/*.yaml";
-    private static final String CURRENT_LOAD_PREFIX = "current:";
-    private static final String VERSION_LOAD_PREFIX = "version:";
+    private static final String V3_SPECS_PATTERN = "classpath*:swagger/v3/*.yaml";
+    private static final String V2_SPECS_PATTERN = "classpath*:swagger/v2/*.yaml";
+    private static final String V1_SPECS_PATTERN = "classpath*:swagger/v1/*.yaml";
+    private static final String V3_LOAD_PREFIX = "v3:";
+    private static final String V2_LOAD_PREFIX = "v2:";
+    private static final String V1_LOAD_PREFIX = "v1:";
 
     private final Object loadLock = new Object();
     private final List<RegisteredRoute> routes = new ArrayList<>();
@@ -43,10 +46,12 @@ public class OpenApiCurrentSpecRegistry {
     private final Set<String> loadedSpecKeys = new HashSet<>();
     private final Set<String> failedSpecKeys = new HashSet<>();
 
-    private Resource[] currentSpecResources;
-    private Resource[] versionSpecResources;
-    private OpenApiSpecPathIndex currentPathIndex;
-    private OpenApiSpecPathIndex versionPathIndex;
+    private Resource[] v3SpecResources;
+    private Resource[] v2SpecResources;
+    private Resource[] v1SpecResources;
+    private OpenApiSpecPathIndex v3PathIndex;
+    private OpenApiSpecPathIndex v2PathIndex;
+    private OpenApiSpecPathIndex v1PathIndex;
     private volatile boolean pathIndexBuilt;
 
     /**
@@ -57,51 +62,82 @@ public class OpenApiCurrentSpecRegistry {
         String normalizedMopPath = OpenApiPathMatcher.normalizePath(mopPath);
         ensurePathIndexBuilt();
 
-        Optional<OpenApiSpecResolution> match = findMatch(normalizedMopPath);
+        Optional<Integer> apiVersion = OpenApiPathMatcher.openInsuranceApiVersion(normalizedMopPath);
+        Optional<OpenApiSpecResolution> match = findMatch(normalizedMopPath, apiVersion);
         if (match.isPresent()) {
             return match;
         }
 
         synchronized (loadLock) {
-            match = findMatch(normalizedMopPath);
+            match = findMatch(normalizedMopPath, apiVersion);
             if (match.isPresent()) {
                 return match;
             }
-            Optional<OpenApiSpecPathIndex.IndexedRoute> currentIndexed = currentPathIndex.findBestMatch(normalizedMopPath);
-            if (currentIndexed.isPresent()) {
-                currentPathIndex.resourceFor(currentIndexed.get().sourceFile())
-                        .ifPresent(resource -> loadSpecFileIfNeeded(resource, CURRENT_LOAD_PREFIX));
-                match = findMatch(normalizedMopPath);
-                if (match.isPresent()) {
-                    return match;
-                }
+            if (apiVersion.isPresent()) {
+                return resolveFromVersionIndex(normalizedMopPath, apiVersion.get());
             }
-            Optional<OpenApiSpecPathIndex.IndexedRoute> versionIndexed = versionPathIndex.findBestMatch(normalizedMopPath);
-            if (versionIndexed.isEmpty()) {
-                return Optional.empty();
+            match = loadAndMatch(normalizedMopPath, v3PathIndex, V3_LOAD_PREFIX, apiVersion);
+            if (match.isPresent()) {
+                return match;
             }
-            logger.info(
-                    "OpenAPI path not found in swagger/current/; falling back to swagger/version/ | mopPath={} | spec={}",
-                    normalizedMopPath,
-                    versionIndexed.get().sourceFile());
-            versionPathIndex.resourceFor(versionIndexed.get().sourceFile())
-                    .ifPresent(resource -> loadSpecFileIfNeeded(resource, VERSION_LOAD_PREFIX));
-            return findMatch(normalizedMopPath);
+            match = loadAndMatch(normalizedMopPath, v2PathIndex, V2_LOAD_PREFIX, apiVersion);
+            if (match.isPresent()) {
+                return match;
+            }
+            return loadAndMatch(normalizedMopPath, v1PathIndex, V1_LOAD_PREFIX, apiVersion);
         }
     }
 
+    private Optional<OpenApiSpecResolution> resolveFromVersionIndex(String normalizedMopPath, int apiVersion) {
+        OpenApiSpecPathIndex index = pathIndexFor(apiVersion);
+        String loadPrefix = loadPrefixFor(apiVersion);
+        if (index == null || loadPrefix == null) {
+            return Optional.empty();
+        }
+        Optional<OpenApiSpecPathIndex.IndexedRoute> indexed = index.findBestMatch(normalizedMopPath);
+        if (indexed.isEmpty()) {
+            return Optional.empty();
+        }
+        if (apiVersion == 1) {
+            logger.info(
+                    "OpenAPI path resolved from swagger/v1/ | mopPath={} | spec={}",
+                    normalizedMopPath,
+                    indexed.get().sourceFile());
+        }
+        index.resourceFor(indexed.get().sourceFile())
+                .ifPresent(resource -> loadSpecFileIfNeeded(resource, loadPrefix));
+        return findMatch(normalizedMopPath, Optional.of(apiVersion));
+    }
+
+    private Optional<OpenApiSpecResolution> loadAndMatch(
+            String normalizedMopPath,
+            OpenApiSpecPathIndex index,
+            String loadPrefix,
+            Optional<Integer> apiVersion) {
+        Optional<OpenApiSpecPathIndex.IndexedRoute> indexed = index.findBestMatch(normalizedMopPath);
+        if (indexed.isEmpty()) {
+            return Optional.empty();
+        }
+        index.resourceFor(indexed.get().sourceFile())
+                .ifPresent(resource -> loadSpecFileIfNeeded(resource, loadPrefix));
+        return findMatch(normalizedMopPath, apiVersion);
+    }
+
     /**
-     * Loads every spec file under {@code swagger/current/}. Intended for tests and diagnostics only;
-     * production code should rely on {@link #resolve(String)} for on-demand loading.
+     * Loads every spec file under {@code swagger/v3/}, {@code swagger/v2/} and {@code swagger/v1/}.
+     * Intended for tests and diagnostics only; production code should rely on {@link #resolve(String)}.
      */
     public void loadAllSpecs() {
         synchronized (loadLock) {
             ensurePathIndexBuilt();
-            for (Resource resource : currentSpecResources) {
-                loadSpecFileIfNeeded(resource, CURRENT_LOAD_PREFIX);
+            for (Resource resource : v3SpecResources) {
+                loadSpecFileIfNeeded(resource, V3_LOAD_PREFIX);
             }
-            for (Resource resource : versionSpecResources) {
-                loadSpecFileIfNeeded(resource, VERSION_LOAD_PREFIX);
+            for (Resource resource : v2SpecResources) {
+                loadSpecFileIfNeeded(resource, V2_LOAD_PREFIX);
+            }
+            for (Resource resource : v1SpecResources) {
+                loadSpecFileIfNeeded(resource, V1_LOAD_PREFIX);
             }
             logger.info(
                     "Modular OpenAPI registry fully loaded: {} spec file(s), {} route(s), {} failure(s)",
@@ -126,7 +162,7 @@ public class OpenApiCurrentSpecRegistry {
     public int discoveredSpecFileCount() {
         synchronized (loadLock) {
             ensureResourcesDiscovered();
-            return currentSpecResources.length + versionSpecResources.length;
+            return v3SpecResources.length + v2SpecResources.length + v1SpecResources.length;
         }
     }
 
@@ -136,7 +172,7 @@ public class OpenApiCurrentSpecRegistry {
     public int indexedRouteCount() {
         synchronized (loadLock) {
             ensurePathIndexBuilt();
-            return currentPathIndex.routeCount() + versionPathIndex.routeCount();
+            return v3PathIndex.routeCount() + v2PathIndex.routeCount() + v1PathIndex.routeCount();
         }
     }
 
@@ -152,8 +188,19 @@ public class OpenApiCurrentSpecRegistry {
     public OpenInsurancePhase phaseForPath(String mopPath) {
         ensurePathIndexBuilt();
         String normalized = OpenApiPathMatcher.normalizePath(mopPath);
-        return currentPathIndex.findBestMatch(normalized)
-                .or(() -> versionPathIndex.findBestMatch(normalized))
+        Optional<Integer> apiVersion = OpenApiPathMatcher.openInsuranceApiVersion(normalized);
+        if (apiVersion.isPresent()) {
+            OpenApiSpecPathIndex index = pathIndexFor(apiVersion.get());
+            if (index != null) {
+                return index.findBestMatch(normalized)
+                        .map(OpenApiSpecPathIndex.IndexedRoute::phase)
+                        .orElseGet(() -> OpenApiSpecPhaseCatalog.phaseForMopPath(mopPath));
+            }
+            return OpenApiSpecPhaseCatalog.phaseForMopPath(mopPath);
+        }
+        return v3PathIndex.findBestMatch(normalized)
+                .or(() -> v2PathIndex.findBestMatch(normalized))
+                .or(() -> v1PathIndex.findBestMatch(normalized))
                 .map(OpenApiSpecPathIndex.IndexedRoute::phase)
                 .orElseGet(() -> OpenApiSpecPhaseCatalog.phaseForMopPath(mopPath));
     }
@@ -167,54 +214,69 @@ public class OpenApiCurrentSpecRegistry {
             if (pathIndexBuilt) {
                 return;
             }
-            currentPathIndex = new OpenApiSpecPathIndex();
-            currentPathIndex.build(currentSpecResources);
-            versionPathIndex = new OpenApiSpecPathIndex();
-            versionPathIndex.build(versionSpecResources);
+            v3PathIndex = new OpenApiSpecPathIndex();
+            v3PathIndex.build(v3SpecResources);
+            v2PathIndex = new OpenApiSpecPathIndex();
+            v2PathIndex.build(v2SpecResources);
+            v1PathIndex = new OpenApiSpecPathIndex();
+            v1PathIndex.build(v1SpecResources);
             pathIndexBuilt = true;
         }
     }
 
     private void ensureResourcesDiscovered() {
-        if (currentSpecResources != null) {
+        if (v3SpecResources != null) {
             return;
         }
         synchronized (loadLock) {
-            if (currentSpecResources != null) {
+            if (v3SpecResources != null) {
                 return;
             }
             PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
             try {
-                currentSpecResources = resolver.getResources(CURRENT_SPECS_PATTERN);
-                if (currentSpecResources.length == 0) {
+                v3SpecResources = safeGetResources(resolver, V3_SPECS_PATTERN);
+                v2SpecResources = resolver.getResources(V2_SPECS_PATTERN);
+                if (v2SpecResources.length == 0 && v3SpecResources.length == 0) {
                     throw new IllegalStateException(
-                            "No OpenAPI specs found at " + CURRENT_SPECS_PATTERN + " — check swagger/current/ on the classpath");
+                            "No OpenAPI specs found at " + V3_SPECS_PATTERN + " or " + V2_SPECS_PATTERN
+                                    + " — check swagger/v3/ and swagger/v2/ on the classpath");
                 }
                 try {
-                    versionSpecResources = resolver.getResources(VERSION_SPECS_PATTERN);
+                    v1SpecResources = resolver.getResources(V1_SPECS_PATTERN);
                 } catch (Exception versionScan) {
-                    logger.warn("Failed to scan swagger/version/ — older-spec fallback disabled", versionScan);
-                    versionSpecResources = new Resource[0];
+                    logger.warn("Failed to scan swagger/v1/ — older-spec fallback disabled", versionScan);
+                    v1SpecResources = new Resource[0];
                 }
                 logger.debug(
-                        "Discovered {} OpenAPI spec file(s) at {} and {} older spec file(s) at {}",
-                        currentSpecResources.length,
-                        CURRENT_SPECS_PATTERN,
-                        versionSpecResources.length,
-                        VERSION_SPECS_PATTERN);
+                        "Discovered OpenAPI specs | swagger/v3={} | swagger/v2={} | swagger/v1={}",
+                        v3SpecResources.length,
+                        v2SpecResources.length,
+                        v1SpecResources.length);
             } catch (IllegalStateException e) {
                 throw e;
             } catch (Exception e) {
-                throw new IllegalStateException("Failed to scan swagger/current/ or swagger/version/ specs", e);
+                throw new IllegalStateException("Failed to scan swagger/v3, swagger/v2 or swagger/v1 specs", e);
             }
         }
     }
 
-    private Optional<OpenApiSpecResolution> findMatch(String normalizedMopPath) {
+    private static Resource[] safeGetResources(PathMatchingResourcePatternResolver resolver, String pattern) {
+        try {
+            return resolver.getResources(pattern);
+        } catch (Exception e) {
+            logger.warn("Failed to scan {} — skipping", pattern, e);
+            return new Resource[0];
+        }
+    }
+
+    private Optional<OpenApiSpecResolution> findMatch(String normalizedMopPath, Optional<Integer> requiredApiVersion) {
         RegisteredRoute bestMatch = null;
         int bestScore = -1;
         synchronized (routes) {
             for (RegisteredRoute route : routes) {
+                if (requiredApiVersion.isPresent() && !routeMatchesApiVersion(route, requiredApiVersion.get())) {
+                    continue;
+                }
                 String relativePath = OpenApiPathMatcher.toRelativePath(normalizedMopPath, route.basePath());
                 if (relativePath == null) {
                     continue;
@@ -239,6 +301,33 @@ public class OpenApiCurrentSpecRegistry {
                 bestMatch.pathTemplate(),
                 bestMatch.sourceFile(),
                 OpenApiSpecPhaseCatalog.phaseForFile(bestMatch.sourceFile())));
+    }
+
+    private static boolean routeMatchesApiVersion(RegisteredRoute route, int apiVersion) {
+        Optional<Integer> fromFile = OpenApiSpecFileVersion.versionFromFileName(route.sourceFile());
+        if (fromFile.isPresent()) {
+            return fromFile.get() == apiVersion;
+        }
+        Optional<Integer> fromBasePath = OpenApiPathMatcher.openInsuranceApiVersion(route.basePath() + "/");
+        return fromBasePath.isEmpty() || fromBasePath.get() == apiVersion;
+    }
+
+    private OpenApiSpecPathIndex pathIndexFor(int apiVersion) {
+        return switch (apiVersion) {
+            case 3 -> v3PathIndex;
+            case 2 -> v2PathIndex;
+            case 1 -> v1PathIndex;
+            default -> null;
+        };
+    }
+
+    private static String loadPrefixFor(int apiVersion) {
+        return switch (apiVersion) {
+            case 3 -> V3_LOAD_PREFIX;
+            case 2 -> V2_LOAD_PREFIX;
+            case 1 -> V1_LOAD_PREFIX;
+            default -> null;
+        };
     }
 
     private void loadSpecFileIfNeeded(Resource resource, String loadPrefix) {

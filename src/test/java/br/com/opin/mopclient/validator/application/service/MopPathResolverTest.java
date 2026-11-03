@@ -75,7 +75,7 @@ class MopPathResolverTest {
         assertEquals(
                 "/open-insurance/customers/v2/personal/identifications",
                 resolution.mopPath());
-        assertEquals("customers.yaml", resolution.sourceFile());
+        assertEquals("customers_v2.yaml", resolution.sourceFile());
         assertEquals("/personal/identifications", resolution.pathTemplate());
         assertEquals("/personal/identifications", resolution.relativePath());
     }

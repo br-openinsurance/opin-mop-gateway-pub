@@ -2,13 +2,13 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 15 de outubro de 2026.**
+**Última atualização do documento: 29 de outubro de 2026.**
 
 > [!NOTE]
-> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.8`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.9`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.8
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
 > ```
 
 ```mermaid
@@ -23,6 +23,7 @@ flowchart LR
 ---
 
 ## Versões da release note
+- [1.0.9 (2026-10-29)](#v1-0-9)
 - [1.0.8 (2026-10-15)](#v1-0-8)
 - [1.0.7 (2026-09-24)](#v1-0-7)
 - [1.0.6 (2026-07-10)](#v1-0-6)
@@ -36,6 +37,32 @@ flowchart LR
 ---
 ---
 
+<a id="v1-0-9"></a>
+
+## 1.0.9
+
+### New features
+
+- **Obrigatoriedade de `consentId` / `consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o gateway passa a exigir o identificador de consentimento nos eventos das APIs transacionais de **fases 2 e 3**, somente em **Server Response** e **Client Response** com `statusCode` entre **200 e 299**. Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (e log vinculado à participante/evento), **sem bloquear** o encaminhamento ao MOP.
+  - **Não se aplica** ao **funil de consentimentos** (`POST /v1/data-funil-consents`), a Client Request / Server Request, a respostas fora de 2xx ou sem `statusCode`, a fase 1, nem aos webhooks cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`.
+  - O valor é aceito via header HTTP `consentId` ou `consent_id`, incluído em **`request.header.consentId`** (resposta do gateway e mensagem ao MOP) e em `TraceDTO.consentId`, preservando o fluxo dos quatro eventos da interação.
+
+### Enhancements
+
+- **Organização das specs OpenAPI por versão de path:** as pastas `swagger/current/` e `swagger/version/` foram substituídas por:
+  - **`swagger/v1/`** — specs cujo `servers.url` usa `/v1/`
+  - **`swagger/v2/`** — specs cujo `servers.url` usa `/v2/`
+  - **`swagger/v3/`** — specs cujo `servers.url` usa `/v3/` (ex.: `consents_v3`, `resources_v3`, `person_v3`)
+- **Registry de validação:** o gateway indexa **`v3/` + `v2/`** primeiro e usa **`v1/`** como fallback, reduzindo `Operation path not found` quando a participante reporta path em versão diferente da “corrente” antiga.
+- **Person (Fase 1):** inclusão das specs **v1**, **v2** e **v3** (`person_v1.yaml`, `person_v2.yaml`, `person_v3.yaml`), cobrindo paths como `/open-insurance/products-services/v2/person`.
+
+```bash
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+```
+
+Evidências: [`src/main/resources/swagger/v1/`](../src/main/resources/swagger/v1/) · [`swagger/v2/`](../src/main/resources/swagger/v2/) · [`swagger/v3/`](../src/main/resources/swagger/v3/) · [`docs/PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md) · [`docs/DOCUMENTACAO.md`](DOCUMENTACAO.md).
+
+---
 <a id="v1-0-8"></a>
 
 ## 1.0.8

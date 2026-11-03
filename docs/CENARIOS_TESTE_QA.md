@@ -34,12 +34,15 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 | `operation` | **Sim** | Verbo HTTP da operação de negócio original. | Um de: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, `TRACE` (case-insensitive). | `POST` |
 | `httpType` | **Sim** | Tipo da mensagem HTTP no fluxo MOP. | Apenas `Request` ou `Response` (case-insensitive). | `Request` |
 | `statusCode` | **Condicional** | Código HTTP da mensagem original. | **Opcional** quando `httpType=Request`. **Obrigatório** quando `httpType=Response` (100–599). Com `Response`, use o status da spec (ex.: **201** no POST consents v3). | `201` |
+| `consentId` / `consent_id` | **Sim (condicional)** | Identificador do consentimento no **rastreio** (`POST /anonymize/data`). | **Obrigatório** em Server/Client Response de fases **2 e 3** com `statusCode` **200–299** (exceto webhooks `products-services`/`dynamic-fields` terminados em `/capitalization-title` ou `/damage-and-person`). Ecoado em `request.header.consentId` e `trace.consentId`. Ausência → inconsistência `MISSING_CONSENT_ID` em `validations` (**não** HTTP 400; não bloqueia o envio). **Não** se aplica ao funil (`POST /data-funil-consents`). | `urn:opin:consent-abc` |
 | `clientSSId` | **Não** | Identificador da parte **receptora** (SS). | Opcional; ecoado em `context.clientSSId`. | `RECEPTORA-A` |
 | `serverASId` | **Não** | Identificador da parte **transmissora** (AS). | Opcional; ecoado em `context.serverASId`. | `TRANSMISSORA-B` |
 
-**Se faltar qualquer header obrigatório:** HTTP **400** (formato array de strings do Spring, ex.: `Missing required header: ...`).
+**Se faltar qualquer header obrigatório de ingresso** (`X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`): HTTP **400** (formato array de strings do Spring, ex.: `Missing required header: ...`).
 
 **Se o valor for inválido** (validado pelo `HeaderValidator`): HTTP **400** com JSON estruturado (`status: ERROR`, `error: Invalid header`, `details: ...`).
+
+**`consentId` (rastreio):** obrigatório nas condições de Response 2xx / fases 2–3 acima; a ausência **não** gera HTTP 400 — registra inconsistência em `validations` e segue o processamento. **Não** se aplica ao funil de consentimentos.
 
 ---
 
@@ -62,6 +65,8 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 `statusCode` deve ser o status **da API Open Insurance** (ex.: POST consents v3 sucesso = **201**). Detalhes: [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md).
 
 > **`httpType` e `statusCode`:** `httpType` é sempre obrigatório. `statusCode` só é obrigatório quando `httpType=Response`; com `httpType=Request`, pode ser omitido ou informado (se informado, deve ser 100–599).
+
+> **`consentId`:** obrigatório no rastreio MOP Client (`POST /anonymize/data`) em Response com status 2xx das APIs de fases 2 e 3 (ver tabela). Aceita também `consent_id`. **Não** é regra do funil de consentimentos.
 
 > **Nota `traceOrigin`:** quando informado, é serializado em `trace.traceOrigin` do `MessageDTO` enviado ao MOP. **Não** aparece na resposta HTTP do gateway (`POST /data`).
 
@@ -115,7 +120,7 @@ Content-Type: application/json
 }
 ```
 
-### Exemplo com `httpType=Response` (`statusCode` obrigatório)
+### Exemplo com `httpType=Response` (`statusCode` e `consentId` obrigatórios)
 
 POST consents v3 — resposta de sucesso na spec é **201** (`ResponseConsent`):
 
@@ -127,6 +132,7 @@ path: /open-insurance/consents/v3/consents
 operation: POST
 httpType: Response
 statusCode: 201
+consentId: urn:prudential:C1DD93123
 clientSSId: RECEPTORA-A
 serverASId: TRANSMISSORA-B
 Content-Type: application/json
@@ -144,6 +150,7 @@ path: /open-insurance/customers/v2/personal/identifications
 operation: GET
 httpType: Response
 statusCode: 200
+consentId: urn:opin:consent-abc
 Content-Type: application/json
 
 {"data":[],"links":{"self":"..."},"meta":{"totalRecords":0,"totalPages":1}}

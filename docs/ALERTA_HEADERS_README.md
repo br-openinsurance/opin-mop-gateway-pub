@@ -35,7 +35,7 @@ flowchart LR
 | Contexto | Quem recebe | O que são | Exemplos |
 |----------|-------------|-----------|----------|
 | **A. APIs Open Insurance (aplicação)** | Outro participante (transmissora/receptora) | Headers **FAPI-BR / Open Insurance** da transação real | `Authorization`, `x-fapi-interaction-id`, `x-fapi-auth-date`, `x-idempotency-key`, `x-customer-user-agent`, `x-fapi-customer-ip-address` |
-| **B. MOP Client — rastreio (`POST /data`)** | **Seu** MOP Client Gateway | Headers **MOP de trace** que descrevem *qual* operação você reporta | `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `statusCode` (condicional), opcionais `clientSSId`, `serverASId`, `traceOrigin`, `X-Mop-Reportid` |
+| **B. MOP Client — rastreio (`POST /data`)** | **Seu** MOP Client Gateway | Headers **MOP de trace** que descrevem *qual* operação você reporta | `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `statusCode` (condicional), `consentId`/`consent_id` (**obrigatório** em Response 2xx de fases 2/3), opcionais `clientSSId`, `serverASId`, `traceOrigin`, `X-Mop-Reportid` |
 | **C. MOP Client — funil PCM (`POST /data-funil-consents`)** | **Seu** MOP Client Gateway | **Sem** headers MOP de trace; IDs vão **no corpo JSON** | `correlationId`, `consentId`, `step`, `clientSSId`, `serverASId`, … |
 
 ```mermaid
@@ -79,7 +79,7 @@ Informações de **segurança e rastreio** da chamada **entre instituições** �
 > **⚠️ ALERTA:** esses headers **não substituem** os headers MOP do `POST /data`.  
 > O gateway MOP **não valida** se você enviou `Authorization` ou `x-fapi-interaction-id` — ele valida o **JSON do body** contra a spec indicada por `path`, `operation`, `httpType` e `statusCode`.
 
-> **⚠️ ALERTA:** **não reporte** ao MOP Client chamadas ao **token endpoint OAuth** (`/as/token.oauth2`). Elas **não têm** spec em `swagger/current/` e serão rejeitadas. Reporte a **transação Open Insurance** que usa o token. Ver [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md#fora-do-escopo-oauth-e-token-endpoint).
+> **⚠️ ALERTA:** **não reporte** ao MOP Client chamadas ao **token endpoint OAuth** (`/as/token.oauth2`). Elas **não têm** spec em `swagger/v2/` e serão rejeitadas. Reporte a **transação Open Insurance** que usa o token. Ver [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md#fora-do-escopo-oauth-e-token-endpoint).
 
 ## 1.2 Exemplo completo — criar consentimento **no parceiro** (mundo da aplicação)
 
@@ -173,6 +173,7 @@ Etiquetas do **relatório** enviado ao **seu** MOP Client Gateway:
 | `operation` | Verbo HTTP original | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, … |
 | `httpType` | Tipo da mensagem reportada | `Request` ou `Response` |
 | `statusCode` | Status HTTP da mensagem original | **Obrigatório** quando `httpType=Response`; opcional quando `Request` |
+| `consentId` / `consent_id` | Identificador do consentimento (só rastreio `/data`) | **Obrigatório** em Response (client/server) com `statusCode` 200–299 nas APIs de **fases 2 e 3** (exceto webhooks `products-services`/`dynamic-fields` + `/capitalization-title` ou `/damage-and-person`). Ecoado em `request.header.consentId`. Ausência → inconsistência `MISSING_CONSENT_ID` em `validations`, sem HTTP 400. **Não** é header do funil PCM |
 
 ### Opcionais (gateway)
 
@@ -281,6 +282,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
   -H "origin: server" \
   -H "httpType: Response" \
   -H "statusCode: 201" \
+  -H "consentId: urn:bancoex:C1DD33123" \
   -H "path: /open-insurance/consents/v3/consents" \
   -H "operation: POST" \
   -H "clientSSId: RECEPTORA-A" \
@@ -343,6 +345,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
 - [ ] Endpoint: `POST /v1/anonymize/data`.  
 - [ ] Preencho `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`.  
 - [ ] Se Response, mando `statusCode` da **spec**.  
+- [ ] Se Response 2xx de fase 2/3 no **rastreio** (`/data`), mando `consentId` (ou `consent_id`) — **obrigatório** (não confundir com o `consentId` do body do funil PCM).  
 - [ ] Não espero que headers FAPI “sirvam” no lugar dos headers MOP.
 
 Detalhes: [`README.md` — Contrato da API](../README.md#contrato-da-api) · [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md).
@@ -355,11 +358,11 @@ Detalhes: [`README.md` — Contrato da API](../README.md#contrato-da-api) · [`C
 
 Com a ficha (headers MOP) ok, o gateway pergunta: **este JSON bate com o formulário oficial daquele produto?**
 
-Cada produto tem sua spec em `src/main/resources/swagger/current/`. **Não existe schema genérico único.** O header `path` **escolhe** qual gabarito usar.
+Cada produto tem sua spec em `src/main/resources/swagger/v2/`. **Não existe schema genérico único.** O header `path` **escolhe** qual gabarito usar.
 
 | Dimensão | Consents v3 | Customers v2 | Insurance-auto v1 | Funil PCM |
 |----------|-------------|--------------|-------------------|-----------|
-| Arquivo spec | `consents_v3.yaml` | `customers.yaml` | `insurance-auto.yaml` | `consent-funnel-ingestion.yaml` |
+| Arquivo spec | `consents_v3.yaml` | `customers_v2.yaml` | `insurance-auto_v2.yaml` | `consent-funnel-ingestion.yaml` |
 | `path` MOP | `/open-insurance/consents/v3/consents` | `/open-insurance/customers/v2/personal/identifications` | `/open-insurance/insurance-auto/v1/.../premium` | *N/A — sem header `path`* |
 | Status de sucesso (ex.) | POST cria → **201** | Varia (ex. GET **200**) | Varia por operação | **202** no gateway (aceite local) |
 | Campos do body | `CreateConsent`, `ResponseConsent`, … | Schemas de customers | Apólice/prêmio/sinistro | `eventBody` + `additionalInfo` por `step` |
@@ -406,7 +409,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
 ```
 
 **Por que não copiar o body de consents aqui?**  
-Porque a spec é `customers.yaml`, não `consents_v3.yaml`. Payload válido em um produto **pode falhar** no outro.
+Porque a spec é `customers_v2.yaml`, não `consents_v3.yaml`. Payload válido em um produto **pode falhar** no outro.
 
 ## 3.3 Exemplos de falha — validação por produto
 
@@ -501,8 +504,8 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 |---------|-------------------------|-----------------------------------|
 | Headers MOP (`origin`, `path`, …) | **Sim — obrigatórios** | **Não utiliza** |
 | `Content-Type` | `application/json` | Ingresso `application/json`. Saída `/metrics`: JWT se `MOP_PAYLOAD_SIGNING_ENABLED=true`; JSON em claro se `false` (igual ao `/process`) |
-| Identificadores | Headers + body | **Corpo JSON:** `correlationId`, `consentId`, `step`, org/SS IDs, … |
-| Validação OpenAPI | Spec do produto em `swagger/current/` conforme `path` | Spec PCM `consent-funnel-ingestion.yaml` + regras por `step` |
+| Identificadores | Headers (incl. `consentId` quando Response 2xx fase 2/3) + body | **Corpo JSON:** `correlationId`, `consentId`, `step`, org/SS IDs, … — o `consentId` do funil **não** é o header do rastreio |
+| Validação OpenAPI | Spec do produto em `swagger/v2/` conforme `path` | Spec PCM `consent-funnel-ingestion.yaml` + regras por `step` |
 | Fila de retry / `/process` | Sim (fluxo principal) | **Não** — fluxo independente |
 
 > **⚠️ ALERTA:** integrar o funil PCM **não** dispensa os headers MOP se você também reporta via `POST /data`. São **dois produtos distintos** no mesmo gateway.
@@ -530,7 +533,7 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 | `Operation path not found from URL '/consents'` | `path` incompleto | Use `/open-insurance/consents/v3/consents` |
 | Validação pede campo `errors` em body com `data` | `statusCode` errado com `httpType=Response` | Consulte a spec: POST consents = **201** |
 | `path not found` … `token.oauth2` | Tentou reportar **OAuth** | Reporte a API Open Insurance **após** obter o token |
-| Mesmo payload válido em um produto falha em outro | Specs **diferentes** por produto | Confira o YAML em `swagger/current/` para aquele `path` |
+| Mesmo payload válido em um produto falha em outro | Specs **diferentes** por produto | Confira o YAML em `swagger/v2/` para aquele `path` |
 | Funil PCM rejeitado por header ausente | Endpoint errado | Use `/data-funil-consents` — **sem** headers MOP de trace |
 | `origin` inválido (`client`/`server`) | Proxy/CDN sobrescreveu header `origin` (colisão CORS) | Audite proxy; preserve headers MOP no caminho |
 
@@ -541,7 +544,7 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 - [ ] Time de **aplicação** conhece headers **FAPI/Open Insurance** (Sessão 1).  
 - [ ] Time de **integração MOP** conhece headers **MOP Client** (Sessão 2) ou body PCM.  
 - [ ] Para **cada produto** integrado, documentamos: `path`, `operation`, `httpType`, `statusCode` e exemplo de body.  
-- [ ] Consultamos a spec em `swagger/current/` **do produto**, não copiamos exemplo de outro.  
+- [ ] Consultamos a spec em `swagger/v2/` **do produto**, não copiamos exemplo de outro.  
 - [ ] Funil PCM (`/data-funil-consents`) tratado como fluxo **separado** de `POST /data`.  
 - [ ] Token OAuth **não** é enviado ao MOP Client.
 
@@ -558,7 +561,7 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 | [`VARIAVEIS_DE_AMBIENTE.md`](VARIAVEIS_DE_AMBIENTE.md) | Variáveis de deploy (URLs MOP, JWS, funil PCM) |
 | [`WORKSHOP_SQUAD_HUB_MOP_CLIENT.md`](WORKSHOP_SQUAD_HUB_MOP_CLIENT.md) | Roteiro da apresentação Squad Hub |
 | [`mop-gateway-api-specification.yml`](../src/main/resources/mop-gateway-api-specification.yml) | OpenAPI do próprio gateway |
-| [`swagger/current/`](../src/main/resources/swagger/current/) | Specs usadas na validação — **uma por produto** |
+| [`swagger/v2/`](../src/main/resources/swagger/v2/) | Specs usadas na validação — **uma por produto** |
 
 ---
 
