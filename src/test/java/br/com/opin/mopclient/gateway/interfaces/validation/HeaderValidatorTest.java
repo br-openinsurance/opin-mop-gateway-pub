@@ -26,6 +26,8 @@ class HeaderValidatorTest {
     private static final String VALID_CORRELATION_ID = "my-correlation-id-123";
     private static final String VALID_ORIGIN = "client";
     private static final String VALID_MOP_PATH = "/open-insurance/consents/v3/consents";
+    private static final String VALID_CONSENT_ID = "urn:opin:consent-abc";
+    private static final String VALID_EVENT_TIMESTAMP = "2026-11-03T15h42:33";
 
     private HeaderValidator.ValidationResult validate(
             String correlationId, String origin, String path, String operation,
@@ -33,7 +35,7 @@ class HeaderValidatorTest {
             String clientSSId, String serverASId) {
         return headerValidator.validate(
                 correlationId, origin, path, operation, httpType, statusCode,
-                clientSSId, serverASId);
+                clientSSId, serverASId, VALID_CONSENT_ID, VALID_EVENT_TIMESTAMP);
     }
 
     private HeaderValidator.ValidationResult validateDefaults(
@@ -319,5 +321,53 @@ class HeaderValidatorTest {
         assertTrue(validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
                 HTTP_TYPE_REQUEST, null, "   ", "  ").isValid());
+    }
+
+    @Test
+    @DisplayName("Returns error when consentId is missing or blank")
+    void shouldReturnErrorWhenConsentIdIsMissing() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
+        assertFalse(result.isValid());
+        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
+
+        result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "  ", VALID_EVENT_TIMESTAMP);
+        assertFalse(result.isValid());
+        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Returns error when consentId is not a URN")
+    void shouldReturnErrorWhenConsentIdIsNotUrn() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "C1DD93123", VALID_EVENT_TIMESTAMP);
+        assertFalse(result.isValid());
+        assertTrue(result.getErrorMessage().contains("Header 'consentId' must be a URN"));
+        assertTrue(result.getErrorMessage().contains("C1DD93123"));
+    }
+
+    @Test
+    @DisplayName("Returns error when eventTimestamp is missing or blank")
+    void shouldReturnErrorWhenEventTimestampIsMissing() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, VALID_CONSENT_ID, null);
+        assertFalse(result.isValid());
+        assertEquals("Header 'eventTimestamp' is required and cannot be empty", result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Returns error when eventTimestamp format is invalid")
+    void shouldReturnErrorWhenEventTimestampIsInvalid() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, VALID_CONSENT_ID, "2026-11-03T15:42:33");
+        assertFalse(result.isValid());
+        assertTrue(result.getErrorMessage().contains("Header 'eventTimestamp' must match"));
+        assertTrue(result.getErrorMessage().contains("2026-11-03T15:42:33"));
     }
 }

@@ -45,7 +45,12 @@ components:
         consentId:
           type: string
           minLength: 1
-          example: "urn:bancoex:C1DD33123"
+          maxLength: 256
+          pattern: '^urn:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:[a-zA-Z0-9()+,\-.:=@;$_!*''%\/?#]+$'
+          description: |
+            Identificador único do consentimento como URN (RFC8141).
+            Exemplo `urn:prudential:C1DD93123`: namespace `urn`, instituição `prudential`, id `C1DD93123`.
+          example: "urn:prudential:C1DD93123"
         step:
           type: string
           minLength: 1

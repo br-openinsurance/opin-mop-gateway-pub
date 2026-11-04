@@ -50,6 +50,7 @@ public class ProcessingOrchestratorService {
 
     private final OpenApiValidationService validationService;
     private final ConsentIdValidationService consentIdValidationService;
+    private final EventTimestampValidationService eventTimestampValidationService;
     private final AnonymizeDataUseCase anonymizeDataUseCase;
     private final ExternalApiClient externalApiClient;
     private final MessagePayloadWrapper messagePayloadWrapper;
@@ -61,6 +62,7 @@ public class ProcessingOrchestratorService {
     public ProcessingOrchestratorService(
             OpenApiValidationService validationService,
             ConsentIdValidationService consentIdValidationService,
+            EventTimestampValidationService eventTimestampValidationService,
             AnonymizeDataUseCase anonymizeDataUseCase,
             ExternalApiClient externalApiClient,
             MessagePayloadWrapper messagePayloadWrapper,
@@ -71,6 +73,8 @@ public class ProcessingOrchestratorService {
         this.validationService = Objects.requireNonNull(validationService, "OpenApiValidationService cannot be null");
         this.consentIdValidationService = Objects.requireNonNull(
                 consentIdValidationService, "ConsentIdValidationService cannot be null");
+        this.eventTimestampValidationService = Objects.requireNonNull(
+                eventTimestampValidationService, "EventTimestampValidationService cannot be null");
         this.anonymizeDataUseCase = Objects.requireNonNull(anonymizeDataUseCase, "AnonymizeDataUseCase cannot be null");
         this.externalApiClient = Objects.requireNonNull(externalApiClient, "ExternalApiClient cannot be null");
         this.messagePayloadWrapper = Objects.requireNonNull(messagePayloadWrapper, "MessagePayloadWrapper cannot be null");
@@ -141,6 +145,7 @@ public class ProcessingOrchestratorService {
             logger.info("[STEP 4] Building MessageDTO | Correlation ID: {}", correlationId);
             List<Validation> validations = new ArrayList<>(convertValidations(validationResult));
             consentIdValidationService.validate(headersDTO).ifPresent(validations::add);
+            eventTimestampValidationService.validate(headersDTO).ifPresent(validations::add);
             MessageDTO messageDTO = buildMessageDTO(headersDTO, anonymizedFields, exposedFields, validations, anonymizedPayload);
 
             logger.info("[STEP 5] Wrapping payload | Correlation ID: {}", correlationId);

@@ -173,7 +173,8 @@ Etiquetas do **relatório** enviado ao **seu** MOP Client Gateway:
 | `operation` | Verbo HTTP original | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, … |
 | `httpType` | Tipo da mensagem reportada | `Request` ou `Response` |
 | `statusCode` | Status HTTP da mensagem original | **Obrigatório** quando `httpType=Response`; opcional quando `Request` |
-| `consentId` / `consent_id` | Identificador do consentimento (só rastreio `/data`) | **Obrigatório** em Response (client/server) com `statusCode` 200–299 nas APIs de **fases 2 e 3** (exceto webhooks `products-services`/`dynamic-fields` + `/capitalization-title` ou `/damage-and-person`). Ecoado em `request.header.consentId`. Ausência → inconsistência `MISSING_CONSENT_ID` em `validations`, sem HTTP 400. **Não** é header do funil PCM |
+| `consentId` / `consent_id` | Identificador do consentimento (só rastreio `/data`) | **Obrigatório** em todo evento. URN RFC8141 (ex. `urn:prudential:C1DD93123`). Ausência ou formato inválido → **HTTP 400**. Ecoado em `request.header.consentId`. **Não** é header do funil PCM |
+| `eventTimestamp` | Instante do evento informado pela participante | **Obrigatório** em todo evento. Formato `YYYY-MM-DDTHHhmm:ss` (ex. `2026-11-03T15h42:33`). Ausência ou formato inválido → **HTTP 400**. Ecoado em `trace.eventTimestamp` e enviado à PCM sem substituição pela hora de recebimento |
 
 ### Opcionais (gateway)
 

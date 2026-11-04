@@ -70,4 +70,18 @@ class ConsentFunnelRequiredFieldsValidatorTest {
         assertEquals("timestamp", ex.getViolations().get(0).attribute());
         assertTrue(ex.getViolations().get(0).message().contains("yyyy-MM-dd'T'HH:mm:ss"));
     }
+
+    @Test
+    @DisplayName("should reject consentId that is not a URN")
+    void shouldRejectConsentIdThatIsNotUrn() {
+        ConsentFunnelEventRequestDTO request = filled();
+        request.setConsentId("C1DD93123");
+
+        ConsentFunnelValidationException ex = assertThrows(
+                ConsentFunnelValidationException.class,
+                () -> ConsentFunnelRequiredFieldsValidator.validate(request));
+
+        assertEquals("consentId", ex.getViolations().get(0).attribute());
+        assertTrue(ex.getViolations().get(0).message().contains("URN"));
+    }
 }

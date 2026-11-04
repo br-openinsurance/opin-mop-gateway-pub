@@ -34,15 +34,18 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 | `operation` | **Sim** | Verbo HTTP da operação de negócio original. | Um de: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, `TRACE` (case-insensitive). | `POST` |
 | `httpType` | **Sim** | Tipo da mensagem HTTP no fluxo MOP. | Apenas `Request` ou `Response` (case-insensitive). | `Request` |
 | `statusCode` | **Condicional** | Código HTTP da mensagem original. | **Opcional** quando `httpType=Request`. **Obrigatório** quando `httpType=Response` (100–599). Com `Response`, use o status da spec (ex.: **201** no POST consents v3). | `201` |
-| `consentId` / `consent_id` | **Sim (condicional)** | Identificador do consentimento no **rastreio** (`POST /anonymize/data`). | **Obrigatório** em Server/Client Response de fases **2 e 3** com `statusCode` **200–299** (exceto webhooks `products-services`/`dynamic-fields` terminados em `/capitalization-title` ou `/damage-and-person`). Ecoado em `request.header.consentId` e `trace.consentId`. Ausência → inconsistência `MISSING_CONSENT_ID` em `validations` (**não** HTTP 400; não bloqueia o envio). **Não** se aplica ao funil (`POST /data-funil-consents`). | `urn:opin:consent-abc` |
+| `consentId` / `consent_id` | **Sim** | Identificador do consentimento no rastreio. | **Obrigatório** em todo `POST /anonymize/data`. URN RFC8141, max. 256, ex. `urn:prudential:C1DD93123`. Ecoado em `request.header.consentId` e `trace.consentId`. Ausência ou formato inválido → **HTTP 400**. | `urn:prudential:C1DD93123` |
+| `eventTimestamp` | **Sim** | Instante do evento informado pela participante. | Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp`. Ausência ou formato inválido → **HTTP 400**; não envia ao MOP. **Não** se aplica ao funil. | `2026-11-03T15h42:33` |
 | `clientSSId` | **Não** | Identificador da parte **receptora** (SS). | Opcional; ecoado em `context.clientSSId`. | `RECEPTORA-A` |
 | `serverASId` | **Não** | Identificador da parte **transmissora** (AS). | Opcional; ecoado em `context.serverASId`. | `TRANSMISSORA-B` |
 
 **Se faltar qualquer header obrigatório de ingresso** (`X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`): HTTP **400** (formato array de strings do Spring, ex.: `Missing required header: ...`).
 
+**`consentId` e `eventTimestamp`:** obrigatórios em todo evento; ausência, vazio ou `eventTimestamp` em formato inválido → HTTP **400** JSON (`error: Invalid header`) e **não** encaminha ao MOP.
+
 **Se o valor for inválido** (validado pelo `HeaderValidator`): HTTP **400** com JSON estruturado (`status: ERROR`, `error: Invalid header`, `details: ...`).
 
-**`consentId` (rastreio):** obrigatório nas condições de Response 2xx / fases 2–3 acima; a ausência **não** gera HTTP 400 — registra inconsistência em `validations` e segue o processamento. **Não** se aplica ao funil de consentimentos.
+**`consentId` e `eventTimestamp`:** obrigatórios em todo `POST /anonymize/data`; sem preenchimento o gateway responde **HTTP 400** e não envia o evento. **Não** se aplicam ao funil.
 
 ---
 
@@ -66,7 +69,7 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 
 > **`httpType` e `statusCode`:** `httpType` é sempre obrigatório. `statusCode` só é obrigatório quando `httpType=Response`; com `httpType=Request`, pode ser omitido ou informado (se informado, deve ser 100–599).
 
-> **`consentId`:** obrigatório no rastreio MOP Client (`POST /anonymize/data`) em Response com status 2xx das APIs de fases 2 e 3 (ver tabela). Aceita também `consent_id`. **Não** é regra do funil de consentimentos.
+> **`consentId` e `eventTimestamp`:** headers obrigatórios em todo `POST /anonymize/data` (mesmo nível de `origin`/`operation`). Ausência ou `eventTimestamp` inválido → HTTP 400; o evento não segue ao MOP. **Não** são regra do funil.
 
 > **Nota `traceOrigin`:** quando informado, é serializado em `trace.traceOrigin` do `MessageDTO` enviado ao MOP. **Não** aparece na resposta HTTP do gateway (`POST /data`).
 
@@ -120,7 +123,7 @@ Content-Type: application/json
 }
 ```
 
-### Exemplo com `httpType=Response` (`statusCode` e `consentId` obrigatórios)
+### Exemplo com `httpType=Response` (`statusCode`, `consentId` e `eventTimestamp` obrigatórios)
 
 POST consents v3 — resposta de sucesso na spec é **201** (`ResponseConsent`):
 
@@ -133,6 +136,7 @@ operation: POST
 httpType: Response
 statusCode: 201
 consentId: urn:prudential:C1DD93123
+eventTimestamp: 2026-11-03T15h42:33
 clientSSId: RECEPTORA-A
 serverASId: TRANSMISSORA-B
 Content-Type: application/json
@@ -151,6 +155,7 @@ operation: GET
 httpType: Response
 statusCode: 200
 consentId: urn:opin:consent-abc
+eventTimestamp: 2026-11-03T15h43:01
 Content-Type: application/json
 
 {"data":[],"links":{"self":"..."},"meta":{"totalRecords":0,"totalPages":1}}

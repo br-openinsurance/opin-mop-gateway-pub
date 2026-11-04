@@ -71,9 +71,9 @@ public class AnonymizerController {
      * Body is optional: null/empty or invalid JSON are treated as empty object ({}).
      * If the body parses to a JSON array or any non-object root, the request is rejected with HTTP 400
      * (one business event per request — no batch arrays).
-     * Required headers: X-Correlation-Id (correlationId), origin (client/server), path, operation, httpType.
-     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin, clientSSId, serverASId,
-     * consentId / consent_id (obrigatório em Response 2xx de fases 2/3, salvo exceções de webhook).
+     * Required headers: X-Correlation-Id (correlationId), origin (client/server), path, operation, httpType,
+     * consentId (or consent_id), eventTimestamp ({@code YYYY-MM-DDTHHhmm:ss}).
+     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin, clientSSId, serverASId.
      * Opcional: X-Mop-Reportid (gerado se ausente).
      * Response does not include trace object; trace is only present in the final JSON (MessageDTO) sent internally.
      *
@@ -87,7 +87,8 @@ public class AnonymizerController {
      * @param traceOrigin      Trace event origin, e.g. CLIENT (optional)
      * @param clientSSId     Client SS identifier - receiver (optional)
      * @param serverASId     Server AS identifier - transmitter (optional)
-     * @param consentId      Consent identifier (optional header; also accepts {@code consent_id})
+     * @param consentId      Consent identifier (required header; also accepts {@code consent_id})
+     * @param eventTimestamp Instant of the interaction event (required header {@code YYYY-MM-DDTHHhmm:ss})
      * @param headers        All request headers
      * @return ResponseEntity with delivered (200), accepted-for-retry (202) or error (400/500)
      */
@@ -105,15 +106,17 @@ public class AnonymizerController {
             @RequestHeader(value = SERVER_AS_ID, required = false) String serverASId,
             @RequestHeader(value = CONSENT_ID, required = false) String consentId,
             @RequestHeader(value = CONSENT_ID_SNAKE, required = false) String consentIdSnake,
+            @RequestHeader(value = EVENT_TIMESTAMP, required = false) String eventTimestamp,
             @RequestHeader Map<String, String> headers) {
 
         LOGGER.debug("Received POST request. Payload length: {}",
                 requestBody != null ? requestBody.length() : 0);
 
-        // Validate headers
+        String resolvedConsentId = firstNonBlank(consentId, consentIdSnake);
+        String resolvedEventTimestamp = firstNonBlank(eventTimestamp);
         HeaderValidator.ValidationResult validationResult = headerValidator.validate(
                 correlationId, origin, path, operation, httpType, statusCode,
-                clientSSId, serverASId);
+                clientSSId, serverASId, resolvedConsentId, resolvedEventTimestamp);
         if (!validationResult.isValid()) {
             LOGGER.warn("Header validation failed: {}", validationResult.getErrorMessage());
             return responseBuilder.buildErrorResponse(
@@ -136,13 +139,10 @@ public class AnonymizerController {
             }
             String jsonPayload = jsonParser.toJsonString(jsonNode);
 
-            String resolvedConsentId = (consentId != null && !consentId.isBlank())
-                    ? consentId
-                    : consentIdSnake;
             RequestHeadersDTO headersDTO = headersBuilder.build(
                     correlationId, origin, path, operation, httpType, statusCode,
                     traceOrigin,
-                    headers, clientSSId, serverASId, resolvedConsentId);
+                    headers, clientSSId, serverASId, resolvedConsentId, resolvedEventTimestamp);
 
             // Process request through unified flow: validation -> anonymization -> external API
             ProcessingResult processingResult = orchestratorService.processRequest(
@@ -205,6 +205,18 @@ public class AnonymizerController {
                     "Unexpected error", 
                     "An unexpected error occurred while processing the request");
         }
+    }
+
+    private static String firstNonBlank(String... values) {
+        if (values == null) {
+            return null;
+        }
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value.trim();
+            }
+        }
+        return null;
     }
 }
 

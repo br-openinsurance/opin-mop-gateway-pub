@@ -256,4 +256,33 @@ class MessageDTOBuilderTest {
 
         assertEquals("2026-10-15T17:44:33Z", message.getMetadata().getTimestamp());
     }
+
+    @Test
+    @DisplayName("CA15/CA17 — copies eventTimestamp into trace without replacing metadata.timestamp")
+    void shouldPreserveEventTimestampOnTrace() {
+        String eventTimestamp = "2026-11-03T15h42:33";
+        RequestHeadersDTO headers = RequestHeadersDTO.builder()
+                .correlationId(CORRELATION_ID)
+                .origin("client")
+                .path("/path")
+                .operation("POST")
+                .timestamp("2026-11-03T18:00:00Z")
+                .eventTimestamp(eventTimestamp)
+                .build();
+
+        MessageDTO message = MessageDTOBuilder.buildFromHeaders(
+                headers,
+                Collections.emptySet(),
+                Collections.emptySet(),
+                List.of(),
+                "{}",
+                "localhost",
+                "http://localhost/path",
+                "org-id",
+                METADATA_VERSION,
+                METADATA_ENVIRONMENT);
+
+        assertEquals(eventTimestamp, message.getTrace().getEventTimestamp());
+        assertEquals("2026-11-03T18:00:00Z", message.getMetadata().getTimestamp());
+    }
 }

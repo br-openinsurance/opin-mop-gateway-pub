@@ -183,18 +183,22 @@ A mesma transação correlaciona os quatro eventos pelo mesmo `X-Correlation-Id`
 
 `httpType=Response` sem `statusCode` → **HTTP 400**.
 
-#### Header `consentId` / `consent_id` (obrigatório no rastreio MOP Client)
+#### Header `consentId` / `consent_id` (obrigatório)
 
-Vale **somente** para `POST /v1/anonymize/data`. **Não** faz parte do contrato do funil de consentimentos (`POST /v1/data-funil-consents`).
+Vale **somente** para `POST /v1/anonymize/data`. **Não** faz parte do contrato do funil (`POST /v1/data-funil-consents`).
 
-Identificador do consentimento associado ao evento. **Obrigatório** quando:
+Mesmo nível de `origin` e `operation`: **obrigatório em todo evento**. Aceita `consentId` ou `consent_id`. Somente URN (RFC8141), max. 256 caracteres, ex. `urn:prudential:C1DD93123`. O valor entra em `request.header.consentId` e em `trace.consentId`. Ausência → **HTTP 400**; formato inválido → **HTTP 400**; o evento **não** é enviado ao MOP.
 
-- `httpType` é **Response** (Server Response ou Client Response);
-- `statusCode` está entre **200 e 299**;
-- a API é de **fase 2 ou 3** (ou transversal fases 2 e 3, ex. consents/resources);
-- o path **não** é exceção de webhook: path que inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`.
+#### Header `eventTimestamp` (obrigatório)
 
-Não é exigido em Client/Server Request, em respostas fora de 2xx (ou sem `statusCode`), nem em fase 1. Aceita `consentId` ou `consent_id`; o valor entra em `request.header.consentId` e em `trace.consentId`. Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (e log), **sem** HTTP 400 e **sem** impedir o encaminhamento ao MOP.
+Vale **somente** para `POST /v1/anonymize/data`. Mesmo nível de `origin` e `operation`: **obrigatório em todo evento**.
+
+- Formato: `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`).
+- Ingresso: header HTTP `eventTimestamp`.
+- O valor original é copiado para `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM **sem** substituição pela data/hora de recebimento (`metadata.timestamp` permanece o instante do gateway).
+- Ausência, nulo ou vazio → **HTTP 400** (`Header 'eventTimestamp' is required and cannot be empty`).
+- Formato inválido → **HTTP 400**. Em ambos os casos o evento **não** é enviado ao MOP.
+- Eventos da mesma interação (`X-Correlation-Id`) podem ter `eventTimestamp` diferentes.
 
 #### `statusCode` com `httpType=Response`
 

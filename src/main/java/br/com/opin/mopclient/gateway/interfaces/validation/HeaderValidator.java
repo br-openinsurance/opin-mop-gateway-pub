@@ -2,6 +2,8 @@ package br.com.opin.mopclient.gateway.interfaces.validation;
 
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpMethod;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpType;
+import br.com.opin.mopclient.shared.util.ConsentIdUrnFormat;
+import br.com.opin.mopclient.shared.util.EventTimestampFormat;
 import br.com.opin.mopclient.validator.shared.util.OpenApiPathMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -34,12 +36,15 @@ public class HeaderValidator {
      * @param statusCode       HTTP status code (required when httpType is Response; optional when Request)
      * @param clientSSId     Client SS identifier header value (optional; may be null or blank)
      * @param serverASId     Server AS identifier header value (optional; may be null or blank)
+     * @param consentId      Consent identifier (required; {@code consentId} or {@code consent_id})
+     * @param eventTimestamp Interaction instant (required; {@code YYYY-MM-DDTHHhmm:ss})
      * @return ValidationResult with error message if validation fails
      */
     public ValidationResult validate(String correlationId, String origin, String path,
                                      String operation,
                                      String httpType, String statusCode,
-                                     String clientSSId, String serverASId) {
+                                     String clientSSId, String serverASId,
+                                     String consentId, String eventTimestamp) {
         if (correlationId == null) {
             return ValidationResult.error("Header 'X-Correlation-Id' (correlationId) is required and must not be null");
         }
@@ -99,6 +104,23 @@ public class HeaderValidator {
                     String.format(
                             "Header 'statusCode' must be a valid HTTP status code (%d-%d). Received: '%s'",
                             STATUS_CODE_MIN, STATUS_CODE_MAX, statusCode));
+        }
+        if (!StringUtils.hasText(consentId)) {
+            return ValidationResult.error("Header 'consentId' is required and cannot be empty");
+        }
+        if (!ConsentIdUrnFormat.isValid(consentId)) {
+            return ValidationResult.error(
+                    "Header 'consentId' must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE
+                            + ". Received: '" + consentId.trim() + "'");
+        }
+        if (!StringUtils.hasText(eventTimestamp)) {
+            return ValidationResult.error("Header 'eventTimestamp' is required and cannot be empty");
+        }
+        if (!EventTimestampFormat.isValid(eventTimestamp)) {
+            return ValidationResult.error(
+                    "Header 'eventTimestamp' must match " + EventTimestampFormat.PATTERN
+                            + " (example " + EventTimestampFormat.EXAMPLE + "). Received: '"
+                            + eventTimestamp.trim() + "'");
         }
         return ValidationResult.success();
     }

@@ -167,9 +167,17 @@ public class RequestHeadersDTO {
     /**
      * Consent identifier ({@code consentId} / {@code consent_id}).
      * <p>
-     * Mandatory for phase 2/3 transactional Response events with statusCode 200–299
-     * (except webhook exceptions). Absence under those rules is recorded as an inconsistency.
+     * Mandatory HTTP header on every {@code POST /anonymize/data} event.
+     * Alternate name {@code consent_id} is accepted. Absence returns HTTP 400.
      */
     @JsonProperty("consentId")
     private String consentId;
+
+    /**
+     * Instant of the interaction event as reported by the participant.
+     * Mandatory HTTP header. Format {@code YYYY-MM-DDTHHhmm:ss} (example {@code 2026-11-03T15h42:33}).
+     * Absence or invalid format returns HTTP 400. Preserved as received.
+     */
+    @JsonProperty("eventTimestamp")
+    private String eventTimestamp;
 }

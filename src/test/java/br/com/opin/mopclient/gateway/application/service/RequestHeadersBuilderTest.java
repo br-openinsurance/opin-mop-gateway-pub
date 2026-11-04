@@ -51,6 +51,7 @@ class RequestHeadersBuilderTest {
                 Map.of(HttpHeaderConstants.ORIGIN, "CLIENT"),
                 null,
                 null,
+                null,
                 null);
 
         assertEquals("client", dto.getOrigin());
@@ -77,6 +78,7 @@ class RequestHeadersBuilderTest {
                         HttpHeaderConstants.HTTP_TYPE, "Response")),
                 null,
                 null,
+                null,
                 null);
 
         assertEquals("server", dto.getOrigin());
@@ -101,7 +103,8 @@ class RequestHeadersBuilderTest {
                 Map.of(),
                 null,
                 null,
-                "urn:opin:consent-1");
+                "urn:opin:consent-1",
+                null);
 
         assertEquals("urn:opin:consent-1", dto.getConsentId());
         assertEquals("urn:opin:consent-1", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
@@ -123,11 +126,36 @@ class RequestHeadersBuilderTest {
                 new HashMap<>(Map.of(HttpHeaderConstants.CONSENT_ID_SNAKE, "urn:opin:consent-snake")),
                 null,
                 null,
+                null,
                 null);
 
         assertEquals("urn:opin:consent-snake", dto.getConsentId());
         assertEquals("urn:opin:consent-snake", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
         assertFalse(dto.getHeaders().containsKey(HttpHeaderConstants.CONSENT_ID_SNAKE));
+    }
+
+    @Test
+    @DisplayName("CA15 — preserves eventTimestamp and does not copy it onto generated timestamp")
+    void shouldPreserveEventTimestampWithoutReplacingGeneratedTimestamp() {
+        stubTraceabilityAndPath();
+
+        RequestHeadersDTO dto = headersBuilder.build(
+                "corr-5",
+                "client",
+                MOP_PATH,
+                "POST",
+                "Request",
+                null,
+                null,
+                Map.of(),
+                null,
+                null,
+                null,
+                "2026-11-03T15h42:33");
+
+        assertEquals("2026-11-03T15h42:33", dto.getEventTimestamp());
+        assertEquals("2026-11-03T15h42:33", dto.getHeaders().get(HttpHeaderConstants.EVENT_TIMESTAMP));
+        assertEquals("2026-06-28T12:00:00Z", dto.getTimestamp());
     }
 
     @Test

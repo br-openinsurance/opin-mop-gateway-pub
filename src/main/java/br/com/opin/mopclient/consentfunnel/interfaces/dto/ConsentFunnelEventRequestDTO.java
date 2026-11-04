@@ -2,6 +2,7 @@ package br.com.opin.mopclient.consentfunnel.interfaces.dto;
 
 import br.com.opin.mopclient.consentfunnel.domain.exception.ConsentFunnelValidationException;
 import br.com.opin.mopclient.consentfunnel.shared.ConsentFunnelDateTime;
+import br.com.opin.mopclient.shared.util.ConsentIdUrnFormat;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -37,7 +38,11 @@ public class ConsentFunnelEventRequestDTO {
     public static final String ORIGIN_PATTERN = "^(?i)(CLIENT|SERVER)$";
 
     @NotBlank(message = "The field consentId is required and cannot be empty")
-    @Schema(example = "urn:bancoex:C1DD33123")
+    @Pattern(
+            regexp = ConsentIdUrnFormat.REGEX,
+            message = "The field consentId must be a URN (RFC8141), e.g. urn:prudential:C1DD93123")
+    @Size(max = ConsentIdUrnFormat.MAX_LENGTH, message = "The field consentId must be at most 256 characters")
+    @Schema(example = "urn:prudential:C1DD93123")
     private String consentId;
 
     @NotBlank(message = "The field step is required and cannot be empty")

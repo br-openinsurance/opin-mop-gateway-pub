@@ -111,7 +111,7 @@ Toda a documentação e a collection usam **este** JSON. Em cada step muda **som
 
 | Campo | Obrigatório | Neste exemplo |
 |---|---|---|
-| `consentId` | **Sim** | `urn:bancoex:C1DD33123` |
+| `consentId` | **Sim** (URN RFC8141, max. 256) | `urn:prudential:C1DD93123` |
 | `step` | **Sim** | um dos 14 valores da seção 4 |
 | `origin` | **Sim** | `CLIENT` ou `SERVER` |
 | `correlationId` | **Sim** | `577869e5-4c63-4b19-9235-a18d22c80986` |

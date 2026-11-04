@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.ALWAYS)
 @JsonPropertyOrder({
         "correlationId", "mopReportId", "traceId", "path", "operation", "httpType", "statusCode",
-        "clientSSId", "serverASId", "origin", "traceOrigin", "orgId", "consentId"
+        "clientSSId", "serverASId", "origin", "traceOrigin", "orgId", "consentId", "eventTimestamp"
 })
 public class TraceDTO {
 
@@ -64,4 +64,11 @@ public class TraceDTO {
      */
     @JsonProperty("consentId")
     private String consentId;
+
+    /**
+     * Instant of the interaction event as reported by the participant ({@code YYYY-MM-DDTHHhmm:ss}).
+     * Original value is preserved; not replaced by gateway receive/process time.
+     */
+    @JsonProperty("eventTimestamp")
+    private String eventTimestamp;
 }

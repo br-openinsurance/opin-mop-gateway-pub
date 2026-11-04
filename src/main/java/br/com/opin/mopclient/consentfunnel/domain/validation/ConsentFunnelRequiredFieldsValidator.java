@@ -4,6 +4,7 @@ import br.com.opin.mopclient.consentfunnel.domain.exception.ConsentFunnelValidat
 import br.com.opin.mopclient.consentfunnel.domain.model.ConsentFunnelViolation;
 import br.com.opin.mopclient.consentfunnel.interfaces.dto.ConsentFunnelEventRequestDTO;
 import br.com.opin.mopclient.consentfunnel.shared.ConsentFunnelDateTime;
+import br.com.opin.mopclient.shared.util.ConsentIdUrnFormat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +22,7 @@ public final class ConsentFunnelRequiredFieldsValidator {
     public static void validate(ConsentFunnelEventRequestDTO request) {
         List<ConsentFunnelViolation> violations = new ArrayList<>();
         requireText(violations, "consentId", request.getConsentId());
+        requireConsentIdUrn(violations, request.getConsentId());
         requireText(violations, "step", request.getStep());
         requireText(violations, "origin", request.getOrigin());
         requireText(violations, "correlationId", request.getCorrelationId());
@@ -42,6 +44,18 @@ public final class ConsentFunnelRequiredFieldsValidator {
             violations.add(new ConsentFunnelViolation(
                     field,
                     "The field " + field + " is required and cannot be empty",
+                    REQUIRED_CODE));
+        }
+    }
+
+    private static void requireConsentIdUrn(List<ConsentFunnelViolation> violations, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        if (!ConsentIdUrnFormat.isValid(value)) {
+            violations.add(new ConsentFunnelViolation(
+                    "consentId",
+                    "The field consentId must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE,
                     REQUIRED_CODE));
         }
     }

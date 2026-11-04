@@ -51,11 +51,13 @@ paths:
         Contrato espelha `AnonymizerController.receivedRequest`.
 
         **Headers obrigatórios:**
-        `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`.
+        `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `consentId` (ou `consent_id`), `eventTimestamp`.
 
         **Header condicional:** `statusCode` — opcional quando `httpType=Request`; **obrigatório** quando `httpType=Response` (100–599).
 
-        **Header `consentId` / `consent_id` (obrigatório neste endpoint):** em Server Response e Client Response de APIs das fases 2 e 3 com `statusCode` 200–299 (exceto webhooks `products-services`/`dynamic-fields` terminados em `/capitalization-title` ou `/damage-and-person`). Propagado em `request.header.consentId` e `trace.consentId`. Ausência gera inconsistência `MISSING_CONSENT_ID` em `validations`, sem HTTP 400 e sem bloquear o envio ao MOP. **Não se aplica** ao funil de consentimentos (`POST /data-funil-consents`).
+        **Header `consentId` / `consent_id`:** obrigatório em todo evento deste endpoint. Propagado em `request.header.consentId` e `trace.consentId`. Ausência, nulo ou vazio → HTTP 400; o evento não é enviado ao MOP. **Não se aplica** ao funil (`POST /data-funil-consents`).
+
+        **Header `eventTimestamp`:** obrigatório em todo evento. Formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM sem substituição pela hora de recebimento. Ausência ou formato inválido → HTTP 400; o evento não é enviado.
 
         **Headers opcionais:** `traceOrigin`, `clientSSId`, `serverASId`, `X-Mop-Reportid`.
 
@@ -73,6 +75,7 @@ paths:
         - $ref: '#/components/parameters/statusCodeHeader'
         - $ref: '#/components/parameters/consentIdHeader'
         - $ref: '#/components/parameters/consentIdSnakeHeader'
+        - $ref: '#/components/parameters/eventTimestampHeader'
         - $ref: '#/components/parameters/traceOriginHeader'
         - $ref: '#/components/parameters/clientSSIdHeader'
         - $ref: '#/components/parameters/serverASIdHeader'
@@ -329,16 +332,18 @@ components:
       in: "header"
       description: |
         Identificador do consentimento Open Insurance no **rastreio** (`POST /anonymize/data`). **Obrigatório** em
-        Server Response e Client Response das APIs de fases 2 e 3 com `statusCode` entre 200 e 299 (exceto webhooks
-        cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/`
-        e termina com `/capitalization-title` ou `/damage-and-person`).
-        Alternativa aceita: header `consent_id`. Valor ecoado em `request.header.consentId` e em `trace.consentId`.
-        Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (sem HTTP 400; não bloqueia o envio ao MOP).
-        **Não** faz parte do contrato do funil de consentimentos (`POST /data-funil-consents`).
-      required: false
+        todo evento (mesmo nível de `origin`/`operation`). Alternativa aceita: header `consent_id`.
+        Valor ecoado em `request.header.consentId` e em `trace.consentId`.
+        Deve ser URN (RFC8141), pattern `^urn:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:[a-zA-Z0-9()+,\-.:=@;$_!*'%/?#]+$`, maxLength 256.
+        Ausência, nulo ou vazio → HTTP 400 (`Header 'consentId' is required and cannot be empty`).
+        Formato inválido → HTTP 400 (`Header 'consentId' must be a URN (RFC8141)...`). O evento não é enviado ao MOP.
+        **Não** faz parte do contrato do funil de consentimentos (`POST /data-funil-consents`) além do mesmo formato URN no JSON.
+      required: true
       schema:
         type: string
-        example: "urn:opin:consent-abc"
+        maxLength: 256
+        pattern: "^urn:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:[a-zA-Z0-9()+,\\-.:=@;$_!*'%/?#]+$"
+        example: "urn:prudential:C1DD93123"
 
     consentIdSnakeHeader:
       name: "consent_id"
@@ -350,6 +355,22 @@ components:
       schema:
         type: string
         example: "urn:opin:consent-abc"
+
+    eventTimestampHeader:
+      name: "eventTimestamp"
+      in: "header"
+      description: |
+        Instante do evento de interação informado pela participante. **Obrigatório** em todo `POST /anonymize/data`
+        (mesmo nível de `origin`/`operation`). Formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`).
+        Valor original ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM
+        sem substituição pela data/hora de recebimento ou processamento.
+        Ausência, nulo ou vazio → HTTP 400 (`Header 'eventTimestamp' is required and cannot be empty`).
+        Formato inválido → HTTP 400. O evento não é enviado ao MOP.
+      required: true
+      schema:
+        type: string
+        pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}h\\d{2}:\\d{2}$"
+        example: "2026-11-03T15h42:33"
 
     clientSSIdHeader:
       name: "clientSSId"

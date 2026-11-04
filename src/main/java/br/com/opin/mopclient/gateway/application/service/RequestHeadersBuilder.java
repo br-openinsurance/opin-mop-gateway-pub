@@ -46,6 +46,7 @@ public class RequestHeadersBuilder {
      * @param clientSSId     Client SS identifier
      * @param serverASId     Server AS identifier
      * @param consentId      Consent identifier (optional header {@code consentId} / {@code consent_id})
+     * @param eventTimestamp Instant of the interaction event (header or JSON {@code eventTimestamp})
      * @return Built RequestHeadersDTO
      */
     public RequestHeadersDTO build(String correlationId, String origin, String path,
@@ -53,7 +54,8 @@ public class RequestHeadersBuilder {
                                     String traceOrigin,
                                     Map<String, String> headers,
                                     String clientSSId, String serverASId,
-                                    String consentId) {
+                                    String consentId,
+                                    String eventTimestamp) {
         String correlationIdTrimmed = correlationId != null ? correlationId.trim() : null;
         traceabilityService.setCorrelationIdInContext(correlationIdTrimmed);
         String mopReportId = traceabilityService.getOrGenerateMopReportid(headers);
@@ -71,6 +73,9 @@ public class RequestHeadersBuilder {
                 consentId,
                 getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID),
                 getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID_SNAKE));
+        String resolvedEventTimestamp = firstNonBlank(
+                eventTimestamp,
+                getHeaderIgnoreCase(headers, HttpHeaderConstants.EVENT_TIMESTAMP));
         String resolvedPath = path != null && !path.isBlank()
                 ? mopPathResolver.resolveFromTransmitterUrl(path).mopPath()
                 : path;
@@ -85,6 +90,7 @@ public class RequestHeadersBuilder {
         resolvedHeaders = syncOriginInHeaders(resolvedHeaders, normalizedOrigin);
         resolvedHeaders = syncHttpTypeInHeaders(resolvedHeaders, resolvedHttpType);
         resolvedHeaders = syncConsentIdInHeaders(resolvedHeaders, resolvedConsentId);
+        resolvedHeaders = syncEventTimestampInHeaders(resolvedHeaders, resolvedEventTimestamp);
 
         return RequestHeadersDTO.builder()
                 .correlationId(correlationIdTrimmed)
@@ -100,6 +106,7 @@ public class RequestHeadersBuilder {
                 .headers(resolvedHeaders)
                 .traceOrigin(resolvedTraceOrigin)
                 .consentId(resolvedConsentId)
+                .eventTimestamp(resolvedEventTimestamp)
                 .build();
     }
 
@@ -155,6 +162,15 @@ public class RequestHeadersBuilder {
     /**
      * Puts canonical {@code consentId} into {@code request.header} and drops alternate {@code consent_id} key.
      */
+    private static Map<String, String> syncEventTimestampInHeaders(Map<String, String> headers, String eventTimestamp) {
+        Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
+        removeHeaderIgnoreCase(copy, HttpHeaderConstants.EVENT_TIMESTAMP);
+        if (eventTimestamp != null && !eventTimestamp.isBlank()) {
+            copy.put(HttpHeaderConstants.EVENT_TIMESTAMP, eventTimestamp);
+        }
+        return copy;
+    }
+
     private static Map<String, String> syncConsentIdInHeaders(Map<String, String> headers, String consentId) {
         Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
         removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID_SNAKE);

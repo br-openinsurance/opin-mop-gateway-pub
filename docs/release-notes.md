@@ -43,9 +43,8 @@ flowchart LR
 
 ### New features
 
-- **Obrigatoriedade de `consentId` / `consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o gateway passa a exigir o identificador de consentimento nos eventos das APIs transacionais de **fases 2 e 3**, somente em **Server Response** e **Client Response** com `statusCode` entre **200 e 299**. Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (e log vinculado à participante/evento), **sem bloquear** o encaminhamento ao MOP.
-  - **Não se aplica** ao **funil de consentimentos** (`POST /v1/data-funil-consents`), a Client Request / Server Request, a respostas fora de 2xx ou sem `statusCode`, a fase 1, nem aos webhooks cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`.
-  - O valor é aceito via header HTTP `consentId` ou `consent_id`, incluído em **`request.header.consentId`** (resposta do gateway e mensagem ao MOP) e em `TraceDTO.consentId`, preservando o fluxo dos quatro eventos da interação.
+- **Obrigatoriedade de `eventTimestamp` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `eventTimestamp` é **obrigatório** (mesmo nível de `origin`/`operation`), formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`). O valor original é preservado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM, sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**; o evento **não** é enviado ao MOP.
+- **Obrigatoriedade de `consentId` / `consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `consentId` (ou `consent_id`) é **obrigatório** em todo evento (mesmo nível de `origin`/`operation`). Ausência, nulo ou vazio → **HTTP 400**; o evento **não** é enviado ao MOP. **Não se aplica** ao funil (`POST /v1/data-funil-consents`). O valor entra em `request.header.consentId` e em `TraceDTO.consentId`.
 
 ### Enhancements
 

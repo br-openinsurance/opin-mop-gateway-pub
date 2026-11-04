@@ -77,9 +77,10 @@ Documentação dedicada: [docs/REPROCESSAMENTO.md](docs/REPROCESSAMENTO.md).
 ## API HTTP
 
 - URL típica: `http(s)://{host}:{port}{server.servlet.context-path}/data` (padrão `…/v1/anonymize/data`).
-- Headers obrigatórios: `X-Correlation-Id`, `origin` (`client`/`server`), `path`, `operation`, `httpType`.
+- Headers obrigatórios: `X-Correlation-Id`, `origin` (`client`/`server`), `path`, `operation`, `httpType`, `consentId` (ou `consent_id`), `eventTimestamp` (`YYYY-MM-DDTHHhmm:ss`).
 - Header condicional: `statusCode` — opcional com `httpType=Request`; **obrigatório** com `httpType=Response` (100–599).
-- Header **`consentId` / `consent_id` (obrigatório no rastreio):** só no `POST …/anonymize/data` — em **Server Response** e **Client Response** de APIs das **fases 2 e 3** com `statusCode` 200–299 (exceto webhooks `products-services`/`dynamic-fields` terminados em `/capitalization-title` ou `/damage-and-person`). Propagado em `request.header.consentId` e `trace.consentId`. Ausência gera inconsistência `MISSING_CONSENT_ID` em `validations`, sem bloquear o envio ao MOP. **Não se aplica** ao funil de consentimentos (`POST …/data-funil-consents`).
+- Header **`consentId` / `consent_id`:** obrigatório em todo `POST …/anonymize/data`. Somente URN RFC8141 (ex. `urn:prudential:C1DD93123`, max. 256). Ausência ou formato inválido → **HTTP 400**. Propagado em `request.header.consentId` e `trace.consentId`. No funil o `consentId` vai no JSON, no mesmo formato URN.
+- Header **`eventTimestamp`:** obrigatório em todo `POST …/anonymize/data`. Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e enviado à PCM sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**.
 - Opcionais: `traceOrigin`, `clientSSId`, `serverASId`, `X-Mop-Reportid`.
 - **`path`:** enviar o path **concreto** da transação (path MOP completo, começando com `/open-insurance/`; com URN/ID reais); não usar `{consentId}` nem só `/consents`. Ver [`docs/PATH_MOP_HEADER.md`](docs/PATH_MOP_HEADER.md).
 - **`origin` + `httpType` + `statusCode`:** quatro combinações. Mesmo `X-Correlation-Id`, `path` e `operation`. Schema segue só o `httpType`.
