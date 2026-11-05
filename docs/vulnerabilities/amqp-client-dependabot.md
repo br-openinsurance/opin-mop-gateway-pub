@@ -4,7 +4,7 @@
 |---|---|
 | Pacote | `com.rabbitmq:amqp-client` |
 | Patch único | **5.37.0** (≥ 5.36.1 fecha os três) |
-| Status neste repositório (**1.0.10**) | **fixed** (desde **1.0.8**) |
+| Status neste repositório (**1.0.9**) | **fixed** (desde **1.0.8**) |
 
 O Dependabot pede `5.36.1+`. A 5.36.1 não está no Maven Central; **5.37.0** cobre os três GHSA.
 
