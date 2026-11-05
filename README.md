@@ -12,13 +12,13 @@ API HTTP **auto-hospedada** que cada participante do **Open Insurance Brasil** i
 > **Explicação detalhada:** `[docs/ALERTA_HEADERS_README.md](docs/ALERTA_HEADERS_README.md)`
 
 > [!NOTE]
-> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v1.0.9`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v1.0.10`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.10
 > ```
 >
-> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v1-0-9)`.
+> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v1-0-10)`.
 
 > [!IMPORTANT]
 > Este repositório **substitui** os antigos `mop-client-data-validator-pub` e `opin-mop-client-anonymization-pub`. Não é necessário implantar/configurar aqueles componentes — basta atualizar a imagem deste gateway.
@@ -94,10 +94,10 @@ Em produção, o **MOP Client** pode ser implantado com o **Helm Chart** publica
 - **[Instalação via Helm —](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/feat/mop-client-install/docs/INSTALA_MOP_CLIENT.md)** `INSTALA_MOP_CLIENT.md` (branch `feat/mop-client-install`)
 - Resumo e links neste repositório: `[docs/INSTALACAO.md](docs/INSTALACAO.md)`
 
-Imagem Docker de **produção** (GHCR, release **1.0.9**, branch `main`):
+Imagem Docker de **produção** (GHCR, release **1.0.10**, branch `main`):
 
 ```bash
-docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.10
 ```
 
 > Homologação/sandbox: use a tag `develop` — ver [Início rápido](#início-rápido--rodando-em-até-10-minutos).

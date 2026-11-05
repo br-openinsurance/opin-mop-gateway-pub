@@ -27,7 +27,7 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
-          java-version: '17'
+          java-version: '17.0.21'
           distribution: 'temurin'
 
       - name: Build with Maven
@@ -46,7 +46,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}/open-insurance-mop-gateway
           tags: |
-            type=raw,value=1.0.9
+            type=raw,value=1.0.10
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7

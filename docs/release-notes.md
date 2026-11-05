@@ -2,13 +2,13 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 29 de outubro de 2026.**
+**Última atualização do documento: 4 de novembro de 2026.**
 
 > [!NOTE]
-> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.9`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.10`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.10
 > ```
 
 ```mermaid
@@ -23,6 +23,7 @@ flowchart LR
 ---
 
 ## Versões da release note
+- [1.0.10 (2026-11-04)](#v1-0-10)
 - [1.0.9 (2026-10-29)](#v1-0-9)
 - [1.0.8 (2026-10-15)](#v1-0-8)
 - [1.0.7 (2026-09-24)](#v1-0-7)
@@ -37,6 +38,19 @@ flowchart LR
 ---
 ---
 
+<a id="v1-0-10"></a>
+
+## 1.0.10
+
+### Bug fixes
+
+- **CVE-2026-94103 (JDK 17.0.20):** a imagem Docker e a CI deixam de usar o Java **17.0.20** (impactado). Runtime passa a **Eclipse Temurin 17.0.21+9** (`eclipse-temurin:17.0.21_9-jre-alpine-3.24`); o workflow de build usa Temurin **17.0.21**. Participantes devem atualizar a imagem **1.0.10** (ou o JDK 17.0.21+ no host, se não usarem o container). Detalhes: [`docs/vulnerabilities/CVE-2026-94103.md`](vulnerabilities/CVE-2026-94103.md).
+
+```bash
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.10
+```
+
+---
 <a id="v1-0-9"></a>
 
 ## 1.0.9

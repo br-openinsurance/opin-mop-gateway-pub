@@ -1,8 +1,9 @@
-# Eclipse Temurin JRE 17 + Alpine 3.24 (runtime OS).
+# Eclipse Temurin JRE 17.0.21+9 + Alpine 3.24 (runtime OS).
+# Pin da CPU de outubro/2026: sai de 17.0.20 (CVE-2026-94103 e demais do ciclo 17.0.20).
 # Alpine NÃO inclui systemd/udev, eliminando por construção:
 #   CVE-2026-40224 / CVE-2026-40225 / CVE-2026-40226 (libsystemd0, libudev1).
 # Alpine 3.24 traz sqlite-libs 3.53.2+ e libgcrypt 1.11.3+ (CVE-2026-11822/11824, CVE-2026-41989).
-FROM eclipse-temurin:17-jre-alpine-3.24 AS temurin
+FROM eclipse-temurin:17.0.21_9-jre-alpine-3.24 AS temurin
 
 FROM alpine:3.24
 

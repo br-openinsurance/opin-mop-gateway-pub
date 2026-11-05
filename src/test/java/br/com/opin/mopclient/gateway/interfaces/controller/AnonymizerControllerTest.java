@@ -163,7 +163,7 @@ class AnonymizerControllerTest {
             assertNull(body.getError());
             verify(orchestratorService).processRequest(anyString(), anyString(), any());
             verify(jsonParser).parse(VALID_JSON);
-            verify(headersBuilder).build(anyString(), anyString(), anyString(), anyString(), anyString(), any(), any(), any(), anyString(), anyString(), any());
+            verify(headersBuilder).build(anyString(), anyString(), anyString(), anyString(), anyString(), any(), any(), any(), anyString(), anyString(), any(), any());
         }
 
         @Test

@@ -197,5 +197,5 @@ Este documento é o item **11** do [sumário do README](../README.md#sumário).
 
 - [README — Funil de consentimentos (PCM)](../README.md#funil-de-consentimentos-pcm--documentação)
 - [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) — headers FAPI × MOP × funil PCM
-- [`release-notes.md`](release-notes.md#v1-0-9) — versão atual **1.0.9** (funil sandbox, contrato fechado, Dependabot)
+- [`release-notes.md`](release-notes.md#v1-0-10) — versão atual **1.0.10** (JDK 17.0.21 / CVE-2026-94103, funil sandbox, contrato fechado)
 - [`06-funil-consents-por-step.postman_collection.json`](collections-apresentacao/06-funil-consents-por-step.postman_collection.json)

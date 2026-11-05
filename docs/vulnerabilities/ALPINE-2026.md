@@ -13,15 +13,15 @@ Achados **Critical** e **High** na camada OS da imagem `eclipse-temurin:17-jre-a
 
 ## Remediação no Dockerfile
 
-Build **multi-stage**: JRE Temurin copiado de `eclipse-temurin:17-jre-alpine-3.23` para runtime **`alpine:3.24`** (ainda não existe tag oficial `17-jre-alpine-3.24` no GHCR/Docker Hub):
+Build **multi-stage**: JRE Temurin **17.0.21+9** (CVE-2026-94103) copiado para runtime **`alpine:3.24`**:
 
 ```dockerfile
-FROM eclipse-temurin:17-jre-alpine-3.23 AS temurin
+FROM eclipse-temurin:17.0.21_9-jre-alpine-3.24 AS temurin
 FROM alpine:3.24
 COPY --from=temurin /opt/java/openjdk /opt/java/openjdk
 ```
 
-Quando `eclipse-temurin:17-jre-alpine-3.24` for publicada, simplificar para um único `FROM`.
+A tag `eclipse-temurin:17.0.21_9-jre-alpine-3.24` já está em uso no `Dockerfile`.
 
 ## Verificação
 
