@@ -32,7 +32,7 @@ import java.util.Map;
  * <p>
  * <strong>Optional Headers:</strong>
  * <ul>
- *   <li>{@code clientSSId}, {@code serverASId}: identificadores das partes quando informados</li>
+ *   <li>{@code clientSSId}, {@code serverASId}: obrigatórios nas Fases 2 e 3; opcionais na Fase 1</li>
  *   <li>{@code traceOrigin}: origem do evento de trace quando informada</li>
  *   <li>{@code mopReportId}: MOP report identifier for distributed tracing (optional)</li>
  *   <li>{@code timestamp}: Timestamp of the request (optional, can be auto-generated)</li>
@@ -165,10 +165,10 @@ public class RequestHeadersDTO {
     private String traceOrigin;
 
     /**
-     * Consent identifier ({@code consentId} / {@code consent_id}).
+     * Consent identifier from HTTP header {@code consent_id}.
      * <p>
-     * Mandatory HTTP header on every {@code POST /anonymize/data} event.
-     * Alternate name {@code consent_id} is accepted. Absence returns HTTP 400.
+     * Required on Fase 2/3 Response 2xx ({@code POST /anonymize/data}); optional on Fase 1,
+     * Request and 4xx/5xx. Serialized on {@code TraceDTO} as {@code consentId}.
      */
     @JsonProperty("consentId")
     private String consentId;

@@ -1,0 +1,1322 @@
+Endpoints Open Insurance — Fases 1, 2 e 3 (todas as versoes)
+Gerado a partir de src/main/resources/swagger/v1|v2|v3
+path_MOP = servers.url (so o path) + chave em paths:
+Uso no gateway: POST /v1/anonymize/data com headers path + operation
+Fora desta lista: OAuth/token, discovery, admin, funil PCM (POST /v1/data-funil-consents)
+Família: mesmo verbo + mesmo path com /v1|/v2|/v3 agrupados como /vN/
+
+Total de operacoes (metodo + path_MOP + versao): 484
+Total de familias (mesmo endpoint em v1/v2/v3): 164
+
+========================================================================================
+FASE 1 — Dados Abertos
+========================================================================================
+
+--- GET /open-insurance/channels/vN/branches  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/channels/v1/branches
+         spec: swagger/v1/data_channels.yaml
+  v2  GET    /open-insurance/channels/v2/branches
+         spec: swagger/v2/data_channels_v2.yaml
+  v3  GET    /open-insurance/channels/v3/branches
+         spec: swagger/v3/data_channels_v3.yaml
+
+--- GET /open-insurance/channels/vN/electronic-channels  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/channels/v1/electronic-channels
+         spec: swagger/v1/data_channels.yaml
+  v2  GET    /open-insurance/channels/v2/electronic-channels
+         spec: swagger/v2/data_channels_v2.yaml
+  v3  GET    /open-insurance/channels/v3/electronic-channels
+         spec: swagger/v3/data_channels_v3.yaml
+
+--- GET /open-insurance/channels/vN/intermediary/{countrySubDivision}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/channels/v1/intermediary/{countrySubDivision}
+         spec: swagger/v1/intermediary.yaml
+  v2  GET    /open-insurance/channels/v2/intermediary/{countrySubDivision}
+         spec: swagger/v2/intermediary_v2.yaml
+  v3  GET    /open-insurance/channels/v3/intermediary/{countrySubDivision}
+         spec: swagger/v3/intermediary_v3.yaml
+
+--- GET /open-insurance/channels/vN/phone-channels  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/channels/v1/phone-channels
+         spec: swagger/v1/data_channels.yaml
+  v2  GET    /open-insurance/channels/v2/phone-channels
+         spec: swagger/v2/data_channels_v2.yaml
+  v3  GET    /open-insurance/channels/v3/phone-channels
+         spec: swagger/v3/data_channels_v3.yaml
+
+--- GET /open-insurance/channels/vN/referenced-network/{countrySubDivision}/{serviceType}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/channels/v1/referenced-network/{countrySubDivision}/{serviceType}
+         spec: swagger/v1/referenced-network.yaml
+  v2  GET    /open-insurance/channels/v2/referenced-network/{countrySubDivision}/{serviceType}
+         spec: swagger/v2/referenced-network_v2.yaml
+  v3  GET    /open-insurance/channels/v3/referenced-network/{countrySubDivision}/{serviceType}
+         spec: swagger/v3/referenced-network_v3.yaml
+
+--- GET /open-insurance/products-services/vN/assistance-general-assets  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/assistance-general-assets
+         spec: swagger/v1/assistance-general-assets.yaml
+  v2  GET    /open-insurance/products-services/v2/assistance-general-assets
+         spec: swagger/v2/assistance-general-assets_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/assistance-general-assets
+         spec: swagger/v3/assistance-general-assets_v3.yaml
+
+--- GET /open-insurance/products-services/vN/auto-extended-warranty  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/auto-extended-warranty
+         spec: swagger/v1/auto-extended-warranty.yaml
+  v2  GET    /open-insurance/products-services/v2/auto-extended-warranty
+         spec: swagger/v2/auto-extended-warranty_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/auto-extended-warranty
+         spec: swagger/v3/auto-extended-warranty_v3.yaml
+
+--- GET /open-insurance/products-services/vN/auto-insurance/{vehicleOvernightZipCode}/{fipeCode}/{year}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/auto-insurance/{vehicleOvernightZipCode}/{fipeCode}/{year}
+         spec: swagger/v1/auto-insurance.yaml
+  v2  GET    /open-insurance/products-services/v2/auto-insurance/{vehicleOvernightZipCode}/{fipeCode}/{year}
+         spec: swagger/v2/auto-insurance_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/auto-insurance/{vehicleOvernightZipCode}/{fipeCode}/{year}
+         spec: swagger/v3/auto-insurance_v3.yaml
+
+--- GET /open-insurance/products-services/vN/business  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/business
+         spec: swagger/v1/business.yaml
+  v2  GET    /open-insurance/products-services/v2/business
+         spec: swagger/v2/business_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/business
+         spec: swagger/v3/business_v3.yaml
+
+--- GET /open-insurance/products-services/vN/capitalization-title  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/capitalization-title
+         spec: swagger/v1/capitalization-title.yaml
+  v2  GET    /open-insurance/products-services/v2/capitalization-title
+         spec: swagger/v2/capitalization-title_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/capitalization-title
+         spec: swagger/v3/capitalization-title_v3.yaml
+
+--- GET /open-insurance/products-services/vN/condominium/{commercializationArea}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/condominium/{commercializationArea}
+         spec: swagger/v1/condominium.yaml
+  v2  GET    /open-insurance/products-services/v2/condominium/{commercializationArea}
+         spec: swagger/v2/condominium_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/condominium/{commercializationArea}
+         spec: swagger/v3/condominium_v3.yaml
+
+--- GET /open-insurance/products-services/vN/cyber-risk  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/cyber-risk
+         spec: swagger/v1/cyber-risk.yaml
+  v2  GET    /open-insurance/products-services/v2/cyber-risk
+         spec: swagger/v2/cyber-risk_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/cyber-risk
+         spec: swagger/v3/cyber-risk_v3.yaml
+
+--- GET /open-insurance/products-services/vN/directors-officers-liability  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/directors-officers-liability
+         spec: swagger/v1/directors-officers-liability.yaml
+  v2  GET    /open-insurance/products-services/v2/directors-officers-liability
+         spec: swagger/v2/directors-officers-liability_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/directors-officers-liability
+         spec: swagger/v3/directors-officers-liability_v3.yaml
+
+--- GET /open-insurance/products-services/vN/domestic-credit  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/domestic-credit
+         spec: swagger/v1/domestic-credit.yaml
+  v2  GET    /open-insurance/products-services/v2/domestic-credit
+         spec: swagger/v2/domestic-credit_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/domestic-credit
+         spec: swagger/v3/domestic-credit_v3.yaml
+
+--- GET /open-insurance/products-services/vN/engineering  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/engineering
+         spec: swagger/v1/engineering.yaml
+  v2  GET    /open-insurance/products-services/v2/engineering
+         spec: swagger/v2/engineering_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/engineering
+         spec: swagger/v3/engineering_v3.yaml
+
+--- GET /open-insurance/products-services/vN/environmental-liability  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/environmental-liability
+         spec: swagger/v1/environmental-liability.yaml
+  v2  GET    /open-insurance/products-services/v2/environmental-liability
+         spec: swagger/v2/environmental-liability_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/environmental-liability
+         spec: swagger/v3/environmental-liability_v3.yaml
+
+--- GET /open-insurance/products-services/vN/equipment-breakdown  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/equipment-breakdown
+         spec: swagger/v1/equipment-breakdown.yaml
+  v2  GET    /open-insurance/products-services/v2/equipment-breakdown
+         spec: swagger/v2/equipment-breakdown_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/equipment-breakdown
+         spec: swagger/v3/equipment-breakdown_v3.yaml
+
+--- GET /open-insurance/products-services/vN/errors-omissions-liability  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/errors-omissions-liability
+         spec: swagger/v1/errors-omissions-liability.yaml
+  v2  GET    /open-insurance/products-services/v2/errors-omissions-liability
+         spec: swagger/v2/errors-omissions-liability_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/errors-omissions-liability
+         spec: swagger/v3/errors-omissions-liability_v3.yaml
+
+--- GET /open-insurance/products-services/vN/export-credit  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/export-credit
+         spec: swagger/v1/export-credit.yaml
+  v2  GET    /open-insurance/products-services/v2/export-credit
+         spec: swagger/v2/export-credit_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/export-credit
+         spec: swagger/v3/export-credit_v3.yaml
+
+--- GET /open-insurance/products-services/vN/extended-warranty  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/extended-warranty
+         spec: swagger/v1/extended-warranty.yaml
+  v2  GET    /open-insurance/products-services/v2/extended-warranty
+         spec: swagger/v2/extended-warranty_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/extended-warranty
+         spec: swagger/v3/extended-warranty_v3.yaml
+
+--- GET /open-insurance/products-services/vN/financial-risk  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/financial-risk
+         spec: swagger/v1/financial-risk.yaml
+  v2  GET    /open-insurance/products-services/v2/financial-risk
+         spec: swagger/v2/financial-risk_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/financial-risk
+         spec: swagger/v3/financial-risk_v3.yaml
+
+--- GET /open-insurance/products-services/vN/general-liability  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/general-liability
+         spec: swagger/v1/general-liability.yaml
+  v2  GET    /open-insurance/products-services/v2/general-liability
+         spec: swagger/v2/general-liability_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/general-liability
+         spec: swagger/v3/general-liability_v3.yaml
+
+--- GET /open-insurance/products-services/vN/home-insurance/commercializationArea/{commercializationArea}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/home-insurance/commercializationArea/{commercializationArea}
+         spec: swagger/v1/home-insurance.yaml
+  v2  GET    /open-insurance/products-services/v2/home-insurance/commercializationArea/{commercializationArea}
+         spec: swagger/v2/home-insurance_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/home-insurance/commercializationArea/{commercializationArea}
+         spec: swagger/v3/home-insurance_v3.yaml
+
+--- GET /open-insurance/products-services/vN/housing  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/housing
+         spec: swagger/v1/housing.yaml
+  v2  GET    /open-insurance/products-services/v2/housing
+         spec: swagger/v2/housing_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/housing
+         spec: swagger/v3/housing_v3.yaml
+
+--- GET /open-insurance/products-services/vN/life-pension  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/life-pension
+         spec: swagger/v1/life-pension.yaml
+  v2  GET    /open-insurance/products-services/v2/life-pension
+         spec: swagger/v2/life-pension_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/life-pension
+         spec: swagger/v3/life-pension_v3.yaml
+
+--- GET /open-insurance/products-services/vN/lost-profit  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/lost-profit
+         spec: swagger/v1/lost-profit.yaml
+  v2  GET    /open-insurance/products-services/v2/lost-profit
+         spec: swagger/v2/lost-profit_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/lost-profit
+         spec: swagger/v3/lost-profit_v3.yaml
+
+--- GET /open-insurance/products-services/vN/pension-plan  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/pension-plan
+         spec: swagger/v1/pension-plan.yaml
+  v2  GET    /open-insurance/products-services/v2/pension-plan
+         spec: swagger/v2/pension-plan_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/pension-plan
+         spec: swagger/v3/pension-plan_v3.yaml
+
+--- GET /open-insurance/products-services/vN/person  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/person
+         spec: swagger/v1/person_v1.yaml
+  v2  GET    /open-insurance/products-services/v2/person
+         spec: swagger/v2/person_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/person
+         spec: swagger/v3/person_v3.yaml
+
+--- GET /open-insurance/products-services/vN/private-guarantee  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/private-guarantee
+         spec: swagger/v1/private-guarantee.yaml
+  v2  GET    /open-insurance/products-services/v2/private-guarantee
+         spec: swagger/v2/private-guarantee_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/private-guarantee
+         spec: swagger/v3/private-guarantee_v3.yaml
+
+--- GET /open-insurance/products-services/vN/public-guarantee  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/public-guarantee
+         spec: swagger/v1/public-guarantee.yaml
+  v2  GET    /open-insurance/products-services/v2/public-guarantee
+         spec: swagger/v2/public-guarantee_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/public-guarantee
+         spec: swagger/v3/public-guarantee_v3.yaml
+
+--- GET /open-insurance/products-services/vN/rent-guarantee  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/rent-guarantee
+         spec: swagger/v1/rent-guarantee.yaml
+  v2  GET    /open-insurance/products-services/v2/rent-guarantee
+         spec: swagger/v2/rent-guarantee_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/rent-guarantee
+         spec: swagger/v3/rent-guarantee_v3.yaml
+
+--- GET /open-insurance/products-services/vN/rural  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/rural
+         spec: swagger/v1/rural.yaml
+  v2  GET    /open-insurance/products-services/v2/rural
+         spec: swagger/v2/rural_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/rural
+         spec: swagger/v3/rural_v3.yaml
+
+--- GET /open-insurance/products-services/vN/stop-loss  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/stop-loss
+         spec: swagger/v1/stop-loss.yaml
+  v2  GET    /open-insurance/products-services/v2/stop-loss
+         spec: swagger/v2/stop-loss_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/stop-loss
+         spec: swagger/v3/stop-loss_v3.yaml
+
+--- GET /open-insurance/products-services/vN/transport  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/products-services/v1/transport
+         spec: swagger/v1/transport.yaml
+  v2  GET    /open-insurance/products-services/v2/transport
+         spec: swagger/v2/transport_v2.yaml
+  v3  GET    /open-insurance/products-services/v3/transport
+         spec: swagger/v3/transport_v3.yaml
+
+========================================================================================
+FASE 2 e 3 — Consents / Resources
+========================================================================================
+
+--- DELETE /open-insurance/consents/vN/consents/{consentId}  [versoes: 1, 2, 3] ---
+  v1  DELETE /open-insurance/consents/v1/consents/{consentId}
+         spec: swagger/v1/consents_v1.yaml
+  v2  DELETE /open-insurance/consents/v2/consents/{consentId}
+         spec: swagger/v2/consents_v2.yaml
+  v3  DELETE /open-insurance/consents/v3/consents/{consentId}
+         spec: swagger/v3/consents_v3.yaml
+
+--- GET /open-insurance/consents/vN/consents/{consentId}  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/consents/v1/consents/{consentId}
+         spec: swagger/v1/consents_v1.yaml
+  v2  GET    /open-insurance/consents/v2/consents/{consentId}
+         spec: swagger/v2/consents_v2.yaml
+  v3  GET    /open-insurance/consents/v3/consents/{consentId}
+         spec: swagger/v3/consents_v3.yaml
+
+--- POST /open-insurance/consents/vN/consents  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/consents/v1/consents
+         spec: swagger/v1/consents_v1.yaml
+  v2  POST   /open-insurance/consents/v2/consents
+         spec: swagger/v2/consents_v2.yaml
+  v3  POST   /open-insurance/consents/v3/consents
+         spec: swagger/v3/consents_v3.yaml
+
+========================================================================================
+FASE 2 — Dados Relacionados a Movimentacoes
+========================================================================================
+
+--- GET /open-insurance/customers/vN/business/complimentary-information  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/business/complimentary-information
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/business/complimentary-information
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/business/complimentary-information
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/customers/vN/business/identifications  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/business/identifications
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/business/identifications
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/business/identifications
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/customers/vN/business/qualifications  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/business/qualifications
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/business/qualifications
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/business/qualifications
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/customers/vN/personal/complimentary-information  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/personal/complimentary-information
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/personal/complimentary-information
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/personal/complimentary-information
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/customers/vN/personal/identifications  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/personal/identifications
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/personal/identifications
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/personal/identifications
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/customers/vN/personal/qualifications  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/customers/v1/personal/qualifications
+         spec: swagger/v1/customers_v1.yaml
+  v2  GET    /open-insurance/customers/v2/personal/qualifications
+         spec: swagger/v2/customers_v2.yaml
+  v3  GET    /open-insurance/customers/v3/personal/qualifications
+         spec: swagger/v3/customers_v3.yaml
+
+--- GET /open-insurance/insurance-acceptance-and-branches-abroad/vN/insurance-acceptance-and-branches-abroad  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v1/insurance-acceptance-and-branches-abroad
+         spec: swagger/v1/insurance-acceptance-and-branches-abroad_v1.yaml
+  v2  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v2/insurance-acceptance-and-branches-abroad
+         spec: swagger/v2/insurance-acceptance-and-branches-abroad_v2.yaml
+  v3  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v3/insurance-acceptance-and-branches-abroad
+         spec: swagger/v3/insurance-acceptance-and-branches-abroad_v3.yaml
+
+--- GET /open-insurance/insurance-acceptance-and-branches-abroad/vN/insurance-acceptance-and-branches-abroad/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v1/insurance-acceptance-and-branches-abroad/{policyId}/claim
+         spec: swagger/v1/insurance-acceptance-and-branches-abroad_v1.yaml
+  v2  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v2/insurance-acceptance-and-branches-abroad/{policyId}/claim
+         spec: swagger/v2/insurance-acceptance-and-branches-abroad_v2.yaml
+  v3  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v3/insurance-acceptance-and-branches-abroad/{policyId}/claim
+         spec: swagger/v3/insurance-acceptance-and-branches-abroad_v3.yaml
+
+--- GET /open-insurance/insurance-acceptance-and-branches-abroad/vN/insurance-acceptance-and-branches-abroad/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v1/insurance-acceptance-and-branches-abroad/{policyId}/policy-info
+         spec: swagger/v1/insurance-acceptance-and-branches-abroad_v1.yaml
+  v2  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v2/insurance-acceptance-and-branches-abroad/{policyId}/policy-info
+         spec: swagger/v2/insurance-acceptance-and-branches-abroad_v2.yaml
+  v3  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v3/insurance-acceptance-and-branches-abroad/{policyId}/policy-info
+         spec: swagger/v3/insurance-acceptance-and-branches-abroad_v3.yaml
+
+--- GET /open-insurance/insurance-acceptance-and-branches-abroad/vN/insurance-acceptance-and-branches-abroad/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v1/insurance-acceptance-and-branches-abroad/{policyId}/premium
+         spec: swagger/v1/insurance-acceptance-and-branches-abroad_v1.yaml
+  v2  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v2/insurance-acceptance-and-branches-abroad/{policyId}/premium
+         spec: swagger/v2/insurance-acceptance-and-branches-abroad_v2.yaml
+  v3  GET    /open-insurance/insurance-acceptance-and-branches-abroad/v3/insurance-acceptance-and-branches-abroad/{policyId}/premium
+         spec: swagger/v3/insurance-acceptance-and-branches-abroad_v3.yaml
+
+--- GET /open-insurance/insurance-auto/vN/insurance-auto  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-auto/v1/insurance-auto
+         spec: swagger/v1/insurance-auto_v1.yaml
+  v2  GET    /open-insurance/insurance-auto/v2/insurance-auto
+         spec: swagger/v2/insurance-auto_v2.yaml
+  v3  GET    /open-insurance/insurance-auto/v3/insurance-auto
+         spec: swagger/v3/insurance-auto_v3.yaml
+
+--- GET /open-insurance/insurance-auto/vN/insurance-auto/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-auto/v1/insurance-auto/{policyId}/claim
+         spec: swagger/v1/insurance-auto_v1.yaml
+  v2  GET    /open-insurance/insurance-auto/v2/insurance-auto/{policyId}/claim
+         spec: swagger/v2/insurance-auto_v2.yaml
+  v3  GET    /open-insurance/insurance-auto/v3/insurance-auto/{policyId}/claim
+         spec: swagger/v3/insurance-auto_v3.yaml
+
+--- GET /open-insurance/insurance-auto/vN/insurance-auto/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-auto/v1/insurance-auto/{policyId}/policy-info
+         spec: swagger/v1/insurance-auto_v1.yaml
+  v2  GET    /open-insurance/insurance-auto/v2/insurance-auto/{policyId}/policy-info
+         spec: swagger/v2/insurance-auto_v2.yaml
+  v3  GET    /open-insurance/insurance-auto/v3/insurance-auto/{policyId}/policy-info
+         spec: swagger/v3/insurance-auto_v3.yaml
+
+--- GET /open-insurance/insurance-auto/vN/insurance-auto/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-auto/v1/insurance-auto/{policyId}/premium
+         spec: swagger/v1/insurance-auto_v1.yaml
+  v2  GET    /open-insurance/insurance-auto/v2/insurance-auto/{policyId}/premium
+         spec: swagger/v2/insurance-auto_v2.yaml
+  v3  GET    /open-insurance/insurance-auto/v3/insurance-auto/{policyId}/premium
+         spec: swagger/v3/insurance-auto_v3.yaml
+
+--- GET /open-insurance/insurance-capitalization-title/vN/insurance-capitalization-title/{planId}/events  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-capitalization-title/v1/insurance-capitalization-title/{planId}/events
+         spec: swagger/v1/insurance-capitalization-title_v1.yaml
+  v2  GET    /open-insurance/insurance-capitalization-title/v2/insurance-capitalization-title/{planId}/events
+         spec: swagger/v2/insurance-capitalization-title_v2.yaml
+  v3  GET    /open-insurance/insurance-capitalization-title/v3/insurance-capitalization-title/{planId}/events
+         spec: swagger/v3/insurance-capitalization-title_v3.yaml
+
+--- GET /open-insurance/insurance-capitalization-title/vN/insurance-capitalization-title/{planId}/plan-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-capitalization-title/v1/insurance-capitalization-title/{planId}/plan-info
+         spec: swagger/v1/insurance-capitalization-title_v1.yaml
+  v2  GET    /open-insurance/insurance-capitalization-title/v2/insurance-capitalization-title/{planId}/plan-info
+         spec: swagger/v2/insurance-capitalization-title_v2.yaml
+  v3  GET    /open-insurance/insurance-capitalization-title/v3/insurance-capitalization-title/{planId}/plan-info
+         spec: swagger/v3/insurance-capitalization-title_v3.yaml
+
+--- GET /open-insurance/insurance-capitalization-title/vN/insurance-capitalization-title/{planId}/settlements  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-capitalization-title/v1/insurance-capitalization-title/{planId}/settlements
+         spec: swagger/v1/insurance-capitalization-title_v1.yaml
+  v2  GET    /open-insurance/insurance-capitalization-title/v2/insurance-capitalization-title/{planId}/settlements
+         spec: swagger/v2/insurance-capitalization-title_v2.yaml
+  v3  GET    /open-insurance/insurance-capitalization-title/v3/insurance-capitalization-title/{planId}/settlements
+         spec: swagger/v3/insurance-capitalization-title_v3.yaml
+
+--- GET /open-insurance/insurance-capitalization-title/vN/insurance-capitalization-title/plans  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-capitalization-title/v1/insurance-capitalization-title/plans
+         spec: swagger/v1/insurance-capitalization-title_v1.yaml
+  v2  GET    /open-insurance/insurance-capitalization-title/v2/insurance-capitalization-title/plans
+         spec: swagger/v2/insurance-capitalization-title_v2.yaml
+  v3  GET    /open-insurance/insurance-capitalization-title/v3/insurance-capitalization-title/plans
+         spec: swagger/v3/insurance-capitalization-title_v3.yaml
+
+--- GET /open-insurance/insurance-financial-assistance/vN/insurance-financial-assistance/{contractId}/contract-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-assistance/v1/insurance-financial-assistance/{contractId}/contract-info
+         spec: swagger/v1/insurance-financial-assistance_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-assistance/v2/insurance-financial-assistance/{contractId}/contract-info
+         spec: swagger/v2/insurance-financial-assistance_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-assistance/v3/insurance-financial-assistance/{contractId}/contract-info
+         spec: swagger/v3/insurance-financial-assistance_v3.yaml
+
+--- GET /open-insurance/insurance-financial-assistance/vN/insurance-financial-assistance/{contractId}/movements  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-assistance/v1/insurance-financial-assistance/{contractId}/movements
+         spec: swagger/v1/insurance-financial-assistance_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-assistance/v2/insurance-financial-assistance/{contractId}/movements
+         spec: swagger/v2/insurance-financial-assistance_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-assistance/v3/insurance-financial-assistance/{contractId}/movements
+         spec: swagger/v3/insurance-financial-assistance_v3.yaml
+
+--- GET /open-insurance/insurance-financial-assistance/vN/insurance-financial-assistance/contracts  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-assistance/v1/insurance-financial-assistance/contracts
+         spec: swagger/v1/insurance-financial-assistance_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-assistance/v2/insurance-financial-assistance/contracts
+         spec: swagger/v2/insurance-financial-assistance_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-assistance/v3/insurance-financial-assistance/contracts
+         spec: swagger/v3/insurance-financial-assistance_v3.yaml
+
+--- GET /open-insurance/insurance-financial-risk/vN/insurance-financial-risk  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-risk/v1/insurance-financial-risk
+         spec: swagger/v1/insurance-financial-risk_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-risk/v2/insurance-financial-risk
+         spec: swagger/v2/insurance-financial-risk_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-risk/v3/insurance-financial-risk
+         spec: swagger/v3/insurance-financial-risk_v3.yaml
+
+--- GET /open-insurance/insurance-financial-risk/vN/insurance-financial-risk/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-risk/v1/insurance-financial-risk/{policyId}/claim
+         spec: swagger/v1/insurance-financial-risk_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-risk/v2/insurance-financial-risk/{policyId}/claim
+         spec: swagger/v2/insurance-financial-risk_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-risk/v3/insurance-financial-risk/{policyId}/claim
+         spec: swagger/v3/insurance-financial-risk_v3.yaml
+
+--- GET /open-insurance/insurance-financial-risk/vN/insurance-financial-risk/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-risk/v1/insurance-financial-risk/{policyId}/policy-info
+         spec: swagger/v1/insurance-financial-risk_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-risk/v2/insurance-financial-risk/{policyId}/policy-info
+         spec: swagger/v2/insurance-financial-risk_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-risk/v3/insurance-financial-risk/{policyId}/policy-info
+         spec: swagger/v3/insurance-financial-risk_v3.yaml
+
+--- GET /open-insurance/insurance-financial-risk/vN/insurance-financial-risk/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-financial-risk/v1/insurance-financial-risk/{policyId}/premium
+         spec: swagger/v1/insurance-financial-risk_v1.yaml
+  v2  GET    /open-insurance/insurance-financial-risk/v2/insurance-financial-risk/{policyId}/premium
+         spec: swagger/v2/insurance-financial-risk_v2.yaml
+  v3  GET    /open-insurance/insurance-financial-risk/v3/insurance-financial-risk/{policyId}/premium
+         spec: swagger/v3/insurance-financial-risk_v3.yaml
+
+--- GET /open-insurance/insurance-housing/vN/insurance-housing  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-housing/v1/insurance-housing
+         spec: swagger/v1/insurance-housing_v1.yaml
+  v2  GET    /open-insurance/insurance-housing/v2/insurance-housing
+         spec: swagger/v2/insurance-housing_v2.yaml
+  v3  GET    /open-insurance/insurance-housing/v3/insurance-housing
+         spec: swagger/v3/insurance-housing_v3.yaml
+
+--- GET /open-insurance/insurance-housing/vN/insurance-housing/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-housing/v1/insurance-housing/{policyId}/claim
+         spec: swagger/v1/insurance-housing_v1.yaml
+  v2  GET    /open-insurance/insurance-housing/v2/insurance-housing/{policyId}/claim
+         spec: swagger/v2/insurance-housing_v2.yaml
+  v3  GET    /open-insurance/insurance-housing/v3/insurance-housing/{policyId}/claim
+         spec: swagger/v3/insurance-housing_v3.yaml
+
+--- GET /open-insurance/insurance-housing/vN/insurance-housing/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-housing/v1/insurance-housing/{policyId}/policy-info
+         spec: swagger/v1/insurance-housing_v1.yaml
+  v2  GET    /open-insurance/insurance-housing/v2/insurance-housing/{policyId}/policy-info
+         spec: swagger/v2/insurance-housing_v2.yaml
+  v3  GET    /open-insurance/insurance-housing/v3/insurance-housing/{policyId}/policy-info
+         spec: swagger/v3/insurance-housing_v3.yaml
+
+--- GET /open-insurance/insurance-housing/vN/insurance-housing/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-housing/v1/insurance-housing/{policyId}/premium
+         spec: swagger/v1/insurance-housing_v1.yaml
+  v2  GET    /open-insurance/insurance-housing/v2/insurance-housing/{policyId}/premium
+         spec: swagger/v2/insurance-housing_v2.yaml
+  v3  GET    /open-insurance/insurance-housing/v3/insurance-housing/{policyId}/premium
+         spec: swagger/v3/insurance-housing_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/{certificateId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/{certificateId}/claim
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/{certificateId}/claim
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/{certificateId}/claim
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/{certificateId}/contract-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/{certificateId}/contract-info
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/{certificateId}/contract-info
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/{certificateId}/contract-info
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/{certificateId}/movements  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/{certificateId}/movements
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/{certificateId}/movements
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/{certificateId}/movements
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/{certificateId}/portabilities  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/{certificateId}/portabilities
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/{certificateId}/portabilities
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/{certificateId}/portabilities
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/{certificateId}/withdrawals  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/{certificateId}/withdrawals
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/{certificateId}/withdrawals
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/{certificateId}/withdrawals
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-life-pension/vN/insurance-life-pension/contracts  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-life-pension/v1/insurance-life-pension/contracts
+         spec: swagger/v1/insurance-life-pension_v1.yaml
+  v2  GET    /open-insurance/insurance-life-pension/v2/insurance-life-pension/contracts
+         spec: swagger/v2/insurance-life-pension_v2.yaml
+  v3  GET    /open-insurance/insurance-life-pension/v3/insurance-life-pension/contracts
+         spec: swagger/v3/insurance-life-pension_v3.yaml
+
+--- GET /open-insurance/insurance-patrimonial/vN/insurance-patrimonial  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-patrimonial/v1/insurance-patrimonial
+         spec: swagger/v1/insurance-patrimonial_v1.yaml
+  v2  GET    /open-insurance/insurance-patrimonial/v2/insurance-patrimonial
+         spec: swagger/v2/insurance-patrimonial_v2.yaml
+  v3  GET    /open-insurance/insurance-patrimonial/v3/insurance-patrimonial
+         spec: swagger/v3/insurance-patrimonial_v3.yaml
+
+--- GET /open-insurance/insurance-patrimonial/vN/insurance-patrimonial/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-patrimonial/v1/insurance-patrimonial/{policyId}/claim
+         spec: swagger/v1/insurance-patrimonial_v1.yaml
+  v2  GET    /open-insurance/insurance-patrimonial/v2/insurance-patrimonial/{policyId}/claim
+         spec: swagger/v2/insurance-patrimonial_v2.yaml
+  v3  GET    /open-insurance/insurance-patrimonial/v3/insurance-patrimonial/{policyId}/claim
+         spec: swagger/v3/insurance-patrimonial_v3.yaml
+
+--- GET /open-insurance/insurance-patrimonial/vN/insurance-patrimonial/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-patrimonial/v1/insurance-patrimonial/{policyId}/policy-info
+         spec: swagger/v1/insurance-patrimonial_v1.yaml
+  v2  GET    /open-insurance/insurance-patrimonial/v2/insurance-patrimonial/{policyId}/policy-info
+         spec: swagger/v2/insurance-patrimonial_v2.yaml
+  v3  GET    /open-insurance/insurance-patrimonial/v3/insurance-patrimonial/{policyId}/policy-info
+         spec: swagger/v3/insurance-patrimonial_v3.yaml
+
+--- GET /open-insurance/insurance-patrimonial/vN/insurance-patrimonial/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-patrimonial/v1/insurance-patrimonial/{policyId}/premium
+         spec: swagger/v1/insurance-patrimonial_v1.yaml
+  v2  GET    /open-insurance/insurance-patrimonial/v2/insurance-patrimonial/{policyId}/premium
+         spec: swagger/v2/insurance-patrimonial_v2.yaml
+  v3  GET    /open-insurance/insurance-patrimonial/v3/insurance-patrimonial/{policyId}/premium
+         spec: swagger/v3/insurance-patrimonial_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/{pensionIdentification}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/{pensionIdentification}/claim
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/{pensionIdentification}/claim
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/{pensionIdentification}/claim
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/{pensionIdentification}/contract-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/{pensionIdentification}/contract-info
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/{pensionIdentification}/contract-info
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/{pensionIdentification}/contract-info
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/{pensionIdentification}/movements  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/{pensionIdentification}/movements
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/{pensionIdentification}/movements
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/{pensionIdentification}/movements
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/{pensionIdentification}/portabilities  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/{pensionIdentification}/portabilities
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/{pensionIdentification}/portabilities
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/{pensionIdentification}/portabilities
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/{pensionIdentification}/withdrawals  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/{pensionIdentification}/withdrawals
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/{pensionIdentification}/withdrawals
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/{pensionIdentification}/withdrawals
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-pension-plan/vN/insurance-pension-plan/contracts  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-pension-plan/v1/insurance-pension-plan/contracts
+         spec: swagger/v1/insurance-pension-plan_v1.yaml
+  v2  GET    /open-insurance/insurance-pension-plan/v2/insurance-pension-plan/contracts
+         spec: swagger/v2/insurance-pension-plan_v2.yaml
+  v3  GET    /open-insurance/insurance-pension-plan/v3/insurance-pension-plan/contracts
+         spec: swagger/v3/insurance-pension-plan_v3.yaml
+
+--- GET /open-insurance/insurance-person/vN/insurance-person  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-person/v1/insurance-person
+         spec: swagger/v1/insurance-person_v1.yaml
+  v2  GET    /open-insurance/insurance-person/v2/insurance-person
+         spec: swagger/v2/insurance-person_v2.yaml
+  v3  GET    /open-insurance/insurance-person/v3/insurance-person
+         spec: swagger/v3/insurance-person_v3.yaml
+
+--- GET /open-insurance/insurance-person/vN/insurance-person/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-person/v1/insurance-person/{policyId}/claim
+         spec: swagger/v1/insurance-person_v1.yaml
+  v2  GET    /open-insurance/insurance-person/v2/insurance-person/{policyId}/claim
+         spec: swagger/v2/insurance-person_v2.yaml
+  v3  GET    /open-insurance/insurance-person/v3/insurance-person/{policyId}/claim
+         spec: swagger/v3/insurance-person_v3.yaml
+
+--- GET /open-insurance/insurance-person/vN/insurance-person/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-person/v1/insurance-person/{policyId}/policy-info
+         spec: swagger/v1/insurance-person_v1.yaml
+  v2  GET    /open-insurance/insurance-person/v2/insurance-person/{policyId}/policy-info
+         spec: swagger/v2/insurance-person_v2.yaml
+  v3  GET    /open-insurance/insurance-person/v3/insurance-person/{policyId}/policy-info
+         spec: swagger/v3/insurance-person_v3.yaml
+
+--- GET /open-insurance/insurance-person/vN/insurance-person/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-person/v1/insurance-person/{policyId}/premium
+         spec: swagger/v1/insurance-person_v1.yaml
+  v2  GET    /open-insurance/insurance-person/v2/insurance-person/{policyId}/premium
+         spec: swagger/v2/insurance-person_v2.yaml
+  v3  GET    /open-insurance/insurance-person/v3/insurance-person/{policyId}/premium
+         spec: swagger/v3/insurance-person_v3.yaml
+
+--- GET /open-insurance/insurance-responsibility/vN/insurance-responsibility  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-responsibility/v1/insurance-responsibility
+         spec: swagger/v1/insurance-responsibility_v1.yaml
+  v2  GET    /open-insurance/insurance-responsibility/v2/insurance-responsibility
+         spec: swagger/v2/insurance-responsibility_v2.yaml
+  v3  GET    /open-insurance/insurance-responsibility/v3/insurance-responsibility
+         spec: swagger/v3/insurance-responsibility_v3.yaml
+
+--- GET /open-insurance/insurance-responsibility/vN/insurance-responsibility/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-responsibility/v1/insurance-responsibility/{policyId}/claim
+         spec: swagger/v1/insurance-responsibility_v1.yaml
+  v2  GET    /open-insurance/insurance-responsibility/v2/insurance-responsibility/{policyId}/claim
+         spec: swagger/v2/insurance-responsibility_v2.yaml
+  v3  GET    /open-insurance/insurance-responsibility/v3/insurance-responsibility/{policyId}/claim
+         spec: swagger/v3/insurance-responsibility_v3.yaml
+
+--- GET /open-insurance/insurance-responsibility/vN/insurance-responsibility/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-responsibility/v1/insurance-responsibility/{policyId}/policy-info
+         spec: swagger/v1/insurance-responsibility_v1.yaml
+  v2  GET    /open-insurance/insurance-responsibility/v2/insurance-responsibility/{policyId}/policy-info
+         spec: swagger/v2/insurance-responsibility_v2.yaml
+  v3  GET    /open-insurance/insurance-responsibility/v3/insurance-responsibility/{policyId}/policy-info
+         spec: swagger/v3/insurance-responsibility_v3.yaml
+
+--- GET /open-insurance/insurance-responsibility/vN/insurance-responsibility/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-responsibility/v1/insurance-responsibility/{policyId}/premium
+         spec: swagger/v1/insurance-responsibility_v1.yaml
+  v2  GET    /open-insurance/insurance-responsibility/v2/insurance-responsibility/{policyId}/premium
+         spec: swagger/v2/insurance-responsibility_v2.yaml
+  v3  GET    /open-insurance/insurance-responsibility/v3/insurance-responsibility/{policyId}/premium
+         spec: swagger/v3/insurance-responsibility_v3.yaml
+
+--- GET /open-insurance/insurance-rural/vN/insurance-rural  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-rural/v1/insurance-rural
+         spec: swagger/v1/insurance-rural_v1.yaml
+  v2  GET    /open-insurance/insurance-rural/v2/insurance-rural
+         spec: swagger/v2/insurance-rural_v2.yaml
+  v3  GET    /open-insurance/insurance-rural/v3/insurance-rural
+         spec: swagger/v3/insurance-rural_v3.yaml
+
+--- GET /open-insurance/insurance-rural/vN/insurance-rural/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-rural/v1/insurance-rural/{policyId}/claim
+         spec: swagger/v1/insurance-rural_v1.yaml
+  v2  GET    /open-insurance/insurance-rural/v2/insurance-rural/{policyId}/claim
+         spec: swagger/v2/insurance-rural_v2.yaml
+  v3  GET    /open-insurance/insurance-rural/v3/insurance-rural/{policyId}/claim
+         spec: swagger/v3/insurance-rural_v3.yaml
+
+--- GET /open-insurance/insurance-rural/vN/insurance-rural/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-rural/v1/insurance-rural/{policyId}/policy-info
+         spec: swagger/v1/insurance-rural_v1.yaml
+  v2  GET    /open-insurance/insurance-rural/v2/insurance-rural/{policyId}/policy-info
+         spec: swagger/v2/insurance-rural_v2.yaml
+  v3  GET    /open-insurance/insurance-rural/v3/insurance-rural/{policyId}/policy-info
+         spec: swagger/v3/insurance-rural_v3.yaml
+
+--- GET /open-insurance/insurance-rural/vN/insurance-rural/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-rural/v1/insurance-rural/{policyId}/premium
+         spec: swagger/v1/insurance-rural_v1.yaml
+  v2  GET    /open-insurance/insurance-rural/v2/insurance-rural/{policyId}/premium
+         spec: swagger/v2/insurance-rural_v2.yaml
+  v3  GET    /open-insurance/insurance-rural/v3/insurance-rural/{policyId}/premium
+         spec: swagger/v3/insurance-rural_v3.yaml
+
+--- GET /open-insurance/insurance-transport/vN/insurance-transport  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-transport/v1/insurance-transport
+         spec: swagger/v1/insurance-transport_v1.yaml
+  v2  GET    /open-insurance/insurance-transport/v2/insurance-transport
+         spec: swagger/v2/insurance-transport_v2.yaml
+  v3  GET    /open-insurance/insurance-transport/v3/insurance-transport
+         spec: swagger/v3/insurance-transport_v3.yaml
+
+--- GET /open-insurance/insurance-transport/vN/insurance-transport/{policyId}/claim  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-transport/v1/insurance-transport/{policyId}/claim
+         spec: swagger/v1/insurance-transport_v1.yaml
+  v2  GET    /open-insurance/insurance-transport/v2/insurance-transport/{policyId}/claim
+         spec: swagger/v2/insurance-transport_v2.yaml
+  v3  GET    /open-insurance/insurance-transport/v3/insurance-transport/{policyId}/claim
+         spec: swagger/v3/insurance-transport_v3.yaml
+
+--- GET /open-insurance/insurance-transport/vN/insurance-transport/{policyId}/policy-info  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-transport/v1/insurance-transport/{policyId}/policy-info
+         spec: swagger/v1/insurance-transport_v1.yaml
+  v2  GET    /open-insurance/insurance-transport/v2/insurance-transport/{policyId}/policy-info
+         spec: swagger/v2/insurance-transport_v2.yaml
+  v3  GET    /open-insurance/insurance-transport/v3/insurance-transport/{policyId}/policy-info
+         spec: swagger/v3/insurance-transport_v3.yaml
+
+--- GET /open-insurance/insurance-transport/vN/insurance-transport/{policyId}/premium  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/insurance-transport/v1/insurance-transport/{policyId}/premium
+         spec: swagger/v1/insurance-transport_v1.yaml
+  v2  GET    /open-insurance/insurance-transport/v2/insurance-transport/{policyId}/premium
+         spec: swagger/v2/insurance-transport_v2.yaml
+  v3  GET    /open-insurance/insurance-transport/v3/insurance-transport/{policyId}/premium
+         spec: swagger/v3/insurance-transport_v3.yaml
+
+========================================================================================
+FASE 3 — Iniciacao de Movimentacao
+========================================================================================
+
+--- GET /open-insurance/contract-life-pension/vN/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/contract-life-pension/v1/request/{consentId}/quote-status
+         spec: swagger/v1/quote-life-pension_v1.yaml
+  v2  GET    /open-insurance/contract-life-pension/v2/request/{consentId}/quote-status
+         spec: swagger/v2/quote-life-pension_v2.yaml
+  v3  GET    /open-insurance/contract-life-pension/v3/request/{consentId}/quote-status
+         spec: swagger/v3/quote-life-pension_v3.yaml
+
+--- GET /open-insurance/dynamic-fields/vN/capitalization-title  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/dynamic-fields/v1/capitalization-title
+         spec: swagger/v1/dynamic-fields_v1.yaml
+  v2  GET    /open-insurance/dynamic-fields/v2/capitalization-title
+         spec: swagger/v2/dynamic-fields_v2.yaml
+  v3  GET    /open-insurance/dynamic-fields/v3/capitalization-title
+         spec: swagger/v3/dynamic-fields_v3.yaml
+
+--- GET /open-insurance/dynamic-fields/vN/damage-and-person  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/dynamic-fields/v1/damage-and-person
+         spec: swagger/v1/dynamic-fields_v1.yaml
+  v2  GET    /open-insurance/dynamic-fields/v2/damage-and-person
+         spec: swagger/v2/dynamic-fields_v2.yaml
+  v3  GET    /open-insurance/dynamic-fields/v3/damage-and-person
+         spec: swagger/v3/dynamic-fields_v3.yaml
+
+--- GET /open-insurance/quote-auto/vN/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-auto/v1/request/{consentId}/quote-status
+         spec: swagger/v1/quote-auto_v1.yaml
+  v2  GET    /open-insurance/quote-auto/v2/request/{consentId}/quote-status
+         spec: swagger/v2/quote-auto_v2.yaml
+  v3  GET    /open-insurance/quote-auto/v3/request/{consentId}/quote-status
+         spec: swagger/v3/quote-auto_v3.yaml
+
+--- GET /open-insurance/quote-capitalization-title/vN/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-capitalization-title/v1/request/{consentId}/quote-status
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  GET    /open-insurance/quote-capitalization-title/v2/request/{consentId}/quote-status
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  GET    /open-insurance/quote-capitalization-title/v3/request/{consentId}/quote-status
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- GET /open-insurance/quote-patrimonial/vN/business/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-patrimonial/v1/business/request/{consentId}/quote-status
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  GET    /open-insurance/quote-patrimonial/v2/business/request/{consentId}/quote-status
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  GET    /open-insurance/quote-patrimonial/v3/business/request/{consentId}/quote-status
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- GET /open-insurance/quote-patrimonial/vN/condominium/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-patrimonial/v1/condominium/request/{consentId}/quote-status
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  GET    /open-insurance/quote-patrimonial/v2/condominium/request/{consentId}/quote-status
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  GET    /open-insurance/quote-patrimonial/v3/condominium/request/{consentId}/quote-status
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- GET /open-insurance/quote-patrimonial/vN/diverse-risks/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-patrimonial/v1/diverse-risks/request/{consentId}/quote-status
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  GET    /open-insurance/quote-patrimonial/v2/diverse-risks/request/{consentId}/quote-status
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  GET    /open-insurance/quote-patrimonial/v3/diverse-risks/request/{consentId}/quote-status
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- GET /open-insurance/quote-patrimonial/vN/home/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-patrimonial/v1/home/request/{consentId}/quote-status
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  GET    /open-insurance/quote-patrimonial/v2/home/request/{consentId}/quote-status
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  GET    /open-insurance/quote-patrimonial/v3/home/request/{consentId}/quote-status
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- GET /open-insurance/quote-person/vN/life/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-person/v1/life/request/{consentId}/quote-status
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  GET    /open-insurance/quote-person/v2/life/request/{consentId}/quote-status
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  GET    /open-insurance/quote-person/v3/life/request/{consentId}/quote-status
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- GET /open-insurance/quote-person/vN/travel/request/{consentId}/quote-status  [versoes: 1, 2, 3] ---
+  v1  GET    /open-insurance/quote-person/v1/travel/request/{consentId}/quote-status
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  GET    /open-insurance/quote-person/v2/travel/request/{consentId}/quote-status
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  GET    /open-insurance/quote-person/v3/travel/request/{consentId}/quote-status
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- PATCH /open-insurance/contract-life-pension/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/contract-life-pension/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-life-pension_v1.yaml
+  v2  PATCH  /open-insurance/contract-life-pension/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-life-pension_v2.yaml
+  v3  PATCH  /open-insurance/contract-life-pension/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-life-pension_v3.yaml
+
+--- PATCH /open-insurance/contract-life-pension/vN/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/contract-life-pension/v1/request/{consentId}
+         spec: swagger/v1/quote-life-pension_v1.yaml
+  v2  PATCH  /open-insurance/contract-life-pension/v2/request/{consentId}
+         spec: swagger/v2/quote-life-pension_v2.yaml
+  v3  PATCH  /open-insurance/contract-life-pension/v3/request/{consentId}
+         spec: swagger/v3/quote-life-pension_v3.yaml
+
+--- PATCH /open-insurance/quote-acceptance-and-branches-abroad/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-acceptance-and-branches-abroad/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-acceptance-and-branches-abroad_v1.yaml
+  v2  PATCH  /open-insurance/quote-acceptance-and-branches-abroad/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-acceptance-and-branches-abroad_v2.yaml
+  v3  PATCH  /open-insurance/quote-acceptance-and-branches-abroad/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-acceptance-and-branches-abroad_v3.yaml
+
+--- PATCH /open-insurance/quote-auto/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-auto/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-auto_v1.yaml
+  v2  PATCH  /open-insurance/quote-auto/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-auto_v2.yaml
+  v3  PATCH  /open-insurance/quote-auto/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-auto_v3.yaml
+
+--- PATCH /open-insurance/quote-auto/vN/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-auto/v1/request/{consentId}
+         spec: swagger/v1/quote-auto_v1.yaml
+  v2  PATCH  /open-insurance/quote-auto/v2/request/{consentId}
+         spec: swagger/v2/quote-auto_v2.yaml
+  v3  PATCH  /open-insurance/quote-auto/v3/request/{consentId}
+         spec: swagger/v3/quote-auto_v3.yaml
+
+--- PATCH /open-insurance/quote-capitalization-title/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-capitalization-title/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  PATCH  /open-insurance/quote-capitalization-title/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  PATCH  /open-insurance/quote-capitalization-title/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- PATCH /open-insurance/quote-capitalization-title/vN/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-capitalization-title/v1/request/{consentId}
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  PATCH  /open-insurance/quote-capitalization-title/v2/request/{consentId}
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  PATCH  /open-insurance/quote-capitalization-title/v3/request/{consentId}
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- PATCH /open-insurance/quote-financial-risk/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-financial-risk/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-financial-risk_v1.yaml
+  v2  PATCH  /open-insurance/quote-financial-risk/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-financial-risk_v2.yaml
+  v3  PATCH  /open-insurance/quote-financial-risk/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-financial-risk_v3.yaml
+
+--- PATCH /open-insurance/quote-housing/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-housing/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-housing_v1.yaml
+  v2  PATCH  /open-insurance/quote-housing/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-housing_v2.yaml
+  v3  PATCH  /open-insurance/quote-housing/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-housing_v3.yaml
+
+--- PATCH /open-insurance/quote-patrimonial/vN/business/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-patrimonial/v1/business/request/{consentId}
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  PATCH  /open-insurance/quote-patrimonial/v2/business/request/{consentId}
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  PATCH  /open-insurance/quote-patrimonial/v3/business/request/{consentId}
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- PATCH /open-insurance/quote-patrimonial/vN/condominium/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-patrimonial/v1/condominium/request/{consentId}
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  PATCH  /open-insurance/quote-patrimonial/v2/condominium/request/{consentId}
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  PATCH  /open-insurance/quote-patrimonial/v3/condominium/request/{consentId}
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- PATCH /open-insurance/quote-patrimonial/vN/diverse-risks/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-patrimonial/v1/diverse-risks/request/{consentId}
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  PATCH  /open-insurance/quote-patrimonial/v2/diverse-risks/request/{consentId}
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  PATCH  /open-insurance/quote-patrimonial/v3/diverse-risks/request/{consentId}
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- PATCH /open-insurance/quote-patrimonial/vN/home/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-patrimonial/v1/home/request/{consentId}
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  PATCH  /open-insurance/quote-patrimonial/v2/home/request/{consentId}
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  PATCH  /open-insurance/quote-patrimonial/v3/home/request/{consentId}
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- PATCH /open-insurance/quote-patrimonial/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-patrimonial/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  PATCH  /open-insurance/quote-patrimonial/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  PATCH  /open-insurance/quote-patrimonial/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- PATCH /open-insurance/quote-person/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-person/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  PATCH  /open-insurance/quote-person/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  PATCH  /open-insurance/quote-person/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- PATCH /open-insurance/quote-person/vN/life/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-person/v1/life/request/{consentId}
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  PATCH  /open-insurance/quote-person/v2/life/request/{consentId}
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  PATCH  /open-insurance/quote-person/v3/life/request/{consentId}
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- PATCH /open-insurance/quote-person/vN/travel/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-person/v1/travel/request/{consentId}
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  PATCH  /open-insurance/quote-person/v2/travel/request/{consentId}
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  PATCH  /open-insurance/quote-person/v3/travel/request/{consentId}
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- PATCH /open-insurance/quote-responsibility/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-responsibility/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-responsibility_v1.yaml
+  v2  PATCH  /open-insurance/quote-responsibility/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-responsibility_v2.yaml
+  v3  PATCH  /open-insurance/quote-responsibility/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-responsibility_v3.yaml
+
+--- PATCH /open-insurance/quote-rural/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-rural/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-rural_v1.yaml
+  v2  PATCH  /open-insurance/quote-rural/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-rural_v2.yaml
+  v3  PATCH  /open-insurance/quote-rural/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-rural_v3.yaml
+
+--- PATCH /open-insurance/quote-transport/vN/lead/request/{consentId}  [versoes: 1, 2, 3] ---
+  v1  PATCH  /open-insurance/quote-transport/v1/lead/request/{consentId}
+         spec: swagger/v1/quote-transport_v1.yaml
+  v2  PATCH  /open-insurance/quote-transport/v2/lead/request/{consentId}
+         spec: swagger/v2/quote-transport_v2.yaml
+  v3  PATCH  /open-insurance/quote-transport/v3/lead/request/{consentId}
+         spec: swagger/v3/quote-transport_v3.yaml
+
+--- POST /open-insurance/claim-notification/vN/request/damage/{consentId}  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/claim-notification/v1/request/damage/{consentId}
+         spec: swagger/v1/claim-notification_v1.yaml
+  v2  POST   /open-insurance/claim-notification/v2/request/damage/{consentId}
+         spec: swagger/v2/claim-notification_v2.yaml
+  v3  POST   /open-insurance/claim-notification/v3/request/damage/{consentId}
+         spec: swagger/v3/claim-notification_v3.yaml
+
+--- POST /open-insurance/claim-notification/vN/request/person/{consentId}  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/claim-notification/v1/request/person/{consentId}
+         spec: swagger/v1/claim-notification_v1.yaml
+  v2  POST   /open-insurance/claim-notification/v2/request/person/{consentId}
+         spec: swagger/v2/claim-notification_v2.yaml
+  v3  POST   /open-insurance/claim-notification/v3/request/person/{consentId}
+         spec: swagger/v3/claim-notification_v3.yaml
+
+--- POST /open-insurance/contract-life-pension/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/contract-life-pension/v1/lead/request
+         spec: swagger/v1/quote-life-pension_v1.yaml
+  v2  POST   /open-insurance/contract-life-pension/v2/lead/request
+         spec: swagger/v2/quote-life-pension_v2.yaml
+  v3  POST   /open-insurance/contract-life-pension/v3/lead/request
+         spec: swagger/v3/quote-life-pension_v3.yaml
+
+--- POST /open-insurance/contract-life-pension/vN/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/contract-life-pension/v1/request
+         spec: swagger/v1/quote-life-pension_v1.yaml
+  v2  POST   /open-insurance/contract-life-pension/v2/request
+         spec: swagger/v2/quote-life-pension_v2.yaml
+  v3  POST   /open-insurance/contract-life-pension/v3/request
+         spec: swagger/v3/quote-life-pension_v3.yaml
+
+--- POST /open-insurance/dynamic-fields/vN/callback/capitalization-title  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/dynamic-fields/v1/callback/capitalization-title
+         spec: swagger/v1/dynamic-fields_v1.yaml
+  v2  POST   /open-insurance/dynamic-fields/v2/callback/capitalization-title
+         spec: swagger/v2/dynamic-fields_v2.yaml
+  v3  POST   /open-insurance/dynamic-fields/v3/callback/capitalization-title
+         spec: swagger/v3/dynamic-fields_v3.yaml
+
+--- POST /open-insurance/dynamic-fields/vN/callback/damage-and-person  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/dynamic-fields/v1/callback/damage-and-person
+         spec: swagger/v1/dynamic-fields_v1.yaml
+  v2  POST   /open-insurance/dynamic-fields/v2/callback/damage-and-person
+         spec: swagger/v2/dynamic-fields_v2.yaml
+  v3  POST   /open-insurance/dynamic-fields/v3/callback/damage-and-person
+         spec: swagger/v3/dynamic-fields_v3.yaml
+
+--- POST /open-insurance/endorsement/vN/request/{consentId}  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/endorsement/v1/request/{consentId}
+         spec: swagger/v1/endorsement_v1.yaml
+  v2  POST   /open-insurance/endorsement/v2/request/{consentId}
+         spec: swagger/v2/endorsement_v2.yaml
+
+--- POST /open-insurance/notifications/vN/quote-notification  [versoes: 1] ---
+  v1  POST   /open-insurance/notifications/v1/quote-notification
+         spec: swagger/v1/notifications.yaml
+
+--- POST /open-insurance/quote-acceptance-and-branches-abroad/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-acceptance-and-branches-abroad/v1/lead/request
+         spec: swagger/v1/quote-acceptance-and-branches-abroad_v1.yaml
+  v2  POST   /open-insurance/quote-acceptance-and-branches-abroad/v2/lead/request
+         spec: swagger/v2/quote-acceptance-and-branches-abroad_v2.yaml
+  v3  POST   /open-insurance/quote-acceptance-and-branches-abroad/v3/lead/request
+         spec: swagger/v3/quote-acceptance-and-branches-abroad_v3.yaml
+
+--- POST /open-insurance/quote-auto/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-auto/v1/lead/request
+         spec: swagger/v1/quote-auto_v1.yaml
+  v2  POST   /open-insurance/quote-auto/v2/lead/request
+         spec: swagger/v2/quote-auto_v2.yaml
+  v3  POST   /open-insurance/quote-auto/v3/lead/request
+         spec: swagger/v3/quote-auto_v3.yaml
+
+--- POST /open-insurance/quote-auto/vN/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-auto/v1/request
+         spec: swagger/v1/quote-auto_v1.yaml
+  v2  POST   /open-insurance/quote-auto/v2/request
+         spec: swagger/v2/quote-auto_v2.yaml
+  v3  POST   /open-insurance/quote-auto/v3/request
+         spec: swagger/v3/quote-auto_v3.yaml
+
+--- POST /open-insurance/quote-capitalization-title/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-capitalization-title/v1/lead/request
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  POST   /open-insurance/quote-capitalization-title/v2/lead/request
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  POST   /open-insurance/quote-capitalization-title/v3/lead/request
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- POST /open-insurance/quote-capitalization-title/vN/raffle/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-capitalization-title/v1/raffle/request
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  POST   /open-insurance/quote-capitalization-title/v2/raffle/request
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  POST   /open-insurance/quote-capitalization-title/v3/raffle/request
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- POST /open-insurance/quote-capitalization-title/vN/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-capitalization-title/v1/request
+         spec: swagger/v1/quote-capitalization-title_v1.yaml
+  v2  POST   /open-insurance/quote-capitalization-title/v2/request
+         spec: swagger/v2/quote-capitalization-title_v2.yaml
+  v3  POST   /open-insurance/quote-capitalization-title/v3/request
+         spec: swagger/v3/quote-capitalization-title_v3.yaml
+
+--- POST /open-insurance/quote-financial-risk/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-financial-risk/v1/lead/request
+         spec: swagger/v1/quote-financial-risk_v1.yaml
+  v2  POST   /open-insurance/quote-financial-risk/v2/lead/request
+         spec: swagger/v2/quote-financial-risk_v2.yaml
+  v3  POST   /open-insurance/quote-financial-risk/v3/lead/request
+         spec: swagger/v3/quote-financial-risk_v3.yaml
+
+--- POST /open-insurance/quote-housing/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-housing/v1/lead/request
+         spec: swagger/v1/quote-housing_v1.yaml
+  v2  POST   /open-insurance/quote-housing/v2/lead/request
+         spec: swagger/v2/quote-housing_v2.yaml
+  v3  POST   /open-insurance/quote-housing/v3/lead/request
+         spec: swagger/v3/quote-housing_v3.yaml
+
+--- POST /open-insurance/quote-patrimonial/vN/business/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-patrimonial/v1/business/request
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  POST   /open-insurance/quote-patrimonial/v2/business/request
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  POST   /open-insurance/quote-patrimonial/v3/business/request
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- POST /open-insurance/quote-patrimonial/vN/condominium/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-patrimonial/v1/condominium/request
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  POST   /open-insurance/quote-patrimonial/v2/condominium/request
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  POST   /open-insurance/quote-patrimonial/v3/condominium/request
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- POST /open-insurance/quote-patrimonial/vN/diverse-risks/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-patrimonial/v1/diverse-risks/request
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  POST   /open-insurance/quote-patrimonial/v2/diverse-risks/request
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  POST   /open-insurance/quote-patrimonial/v3/diverse-risks/request
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- POST /open-insurance/quote-patrimonial/vN/home/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-patrimonial/v1/home/request
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  POST   /open-insurance/quote-patrimonial/v2/home/request
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  POST   /open-insurance/quote-patrimonial/v3/home/request
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- POST /open-insurance/quote-patrimonial/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-patrimonial/v1/lead/request
+         spec: swagger/v1/quote-patrimonial_v1.yaml
+  v2  POST   /open-insurance/quote-patrimonial/v2/lead/request
+         spec: swagger/v2/quote-patrimonial_v2.yaml
+  v3  POST   /open-insurance/quote-patrimonial/v3/lead/request
+         spec: swagger/v3/quote-patrimonial_v3.yaml
+
+--- POST /open-insurance/quote-person/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-person/v1/lead/request
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  POST   /open-insurance/quote-person/v2/lead/request
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  POST   /open-insurance/quote-person/v3/lead/request
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- POST /open-insurance/quote-person/vN/life/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-person/v1/life/request
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  POST   /open-insurance/quote-person/v2/life/request
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  POST   /open-insurance/quote-person/v3/life/request
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- POST /open-insurance/quote-person/vN/travel/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-person/v1/travel/request
+         spec: swagger/v1/quote-person_v1.yaml
+  v2  POST   /open-insurance/quote-person/v2/travel/request
+         spec: swagger/v2/quote-person_v2.yaml
+  v3  POST   /open-insurance/quote-person/v3/travel/request
+         spec: swagger/v3/quote-person_v3.yaml
+
+--- POST /open-insurance/quote-responsibility/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-responsibility/v1/lead/request
+         spec: swagger/v1/quote-responsibility_v1.yaml
+  v2  POST   /open-insurance/quote-responsibility/v2/lead/request
+         spec: swagger/v2/quote-responsibility_v2.yaml
+  v3  POST   /open-insurance/quote-responsibility/v3/lead/request
+         spec: swagger/v3/quote-responsibility_v3.yaml
+
+--- POST /open-insurance/quote-rural/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-rural/v1/lead/request
+         spec: swagger/v1/quote-rural_v1.yaml
+  v2  POST   /open-insurance/quote-rural/v2/lead/request
+         spec: swagger/v2/quote-rural_v2.yaml
+  v3  POST   /open-insurance/quote-rural/v3/lead/request
+         spec: swagger/v3/quote-rural_v3.yaml
+
+--- POST /open-insurance/quote-transport/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/quote-transport/v1/lead/request
+         spec: swagger/v1/quote-transport_v1.yaml
+  v2  POST   /open-insurance/quote-transport/v2/lead/request
+         spec: swagger/v2/quote-transport_v2.yaml
+  v3  POST   /open-insurance/quote-transport/v3/lead/request
+         spec: swagger/v3/quote-transport_v3.yaml
+
+--- POST /open-insurance/webhook/vN/dynamic-fields/{authorisationServerId}/{versionApi}/capitalization-title  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/webhook/v1/dynamic-fields/{authorisationServerId}/{versionApi}/capitalization-title
+         spec: swagger/v1/webhook.yaml
+  v2  POST   /open-insurance/webhook/v2/dynamic-fields/{authorisationServerId}/{versionApi}/capitalization-title
+         spec: swagger/v2/webhook_v2.yaml
+
+--- POST /open-insurance/webhook/vN/dynamic-fields/{authorisationServerId}/{versionApi}/damage-and-person  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/webhook/v1/dynamic-fields/{authorisationServerId}/{versionApi}/damage-and-person
+         spec: swagger/v1/webhook.yaml
+  v2  POST   /open-insurance/webhook/v2/dynamic-fields/{authorisationServerId}/{versionApi}/damage-and-person
+         spec: swagger/v2/webhook_v2.yaml
+
+--- POST /open-insurance/webhook/vN/products-services/{authorisationServerId}/{versionApi}/capitalization-title  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/webhook/v1/products-services/{authorisationServerId}/{versionApi}/capitalization-title
+         spec: swagger/v1/webhook.yaml
+  v2  POST   /open-insurance/webhook/v2/products-services/{authorisationServerId}/{versionApi}/capitalization-title
+         spec: swagger/v2/webhook_v2.yaml
+
+--- POST /open-insurance/webhook/vN/quote/{versionApi}/request/{consentId}/quote-status  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/webhook/v1/quote/{versionApi}/request/{consentId}/quote-status
+         spec: swagger/v1/webhook.yaml
+  v2  POST   /open-insurance/webhook/v2/quote/{versionApi}/request/{consentId}/quote-status
+         spec: swagger/v2/webhook_v2.yaml
+
+--- POST /open-insurance/webhook/vN/quote-capitalization-title/{versionApi}/request/{consentId}/quote-status  [versoes: 1, 2] ---
+  v1  POST   /open-insurance/webhook/v1/quote-capitalization-title/{versionApi}/request/{consentId}/quote-status
+         spec: swagger/v1/webhook.yaml
+  v2  POST   /open-insurance/webhook/v2/quote-capitalization-title/{versionApi}/request/{consentId}/quote-status
+         spec: swagger/v2/webhook_v2.yaml
+
+--- POST /open-insurance/withdrawal/vN/capitalization-title/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/withdrawal/v1/capitalization-title/request
+         spec: swagger/v1/quote-life-pension-withdrawal_v1.yaml
+  v2  POST   /open-insurance/withdrawal/v2/capitalization-title/request
+         spec: swagger/v2/quote-life-pension-withdrawal_v2.yaml
+  v3  POST   /open-insurance/withdrawal/v3/capitalization-title/request
+         spec: swagger/v3/quote-life-pension-withdrawal_v3.yaml
+
+--- POST /open-insurance/withdrawal/vN/lead/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/withdrawal/v1/lead/request
+         spec: swagger/v1/quote-life-pension-withdrawal_v1.yaml
+  v2  POST   /open-insurance/withdrawal/v2/lead/request
+         spec: swagger/v2/quote-life-pension-withdrawal_v2.yaml
+  v3  POST   /open-insurance/withdrawal/v3/lead/request
+         spec: swagger/v3/quote-life-pension-withdrawal_v3.yaml
+
+--- POST /open-insurance/withdrawal/vN/pension/request  [versoes: 1, 2, 3] ---
+  v1  POST   /open-insurance/withdrawal/v1/pension/request
+         spec: swagger/v1/quote-life-pension-withdrawal_v1.yaml
+  v2  POST   /open-insurance/withdrawal/v2/pension/request
+         spec: swagger/v2/quote-life-pension-withdrawal_v2.yaml
+  v3  POST   /open-insurance/withdrawal/v3/pension/request
+         spec: swagger/v3/quote-life-pension-withdrawal_v3.yaml
+

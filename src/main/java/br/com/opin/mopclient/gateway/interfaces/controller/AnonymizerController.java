@@ -72,8 +72,10 @@ public class AnonymizerController {
      * If the body parses to a JSON array or any non-object root, the request is rejected with HTTP 400
      * (one business event per request — no batch arrays).
      * Required headers: X-Correlation-Id (correlationId), origin (client/server), path, operation, httpType,
-     * consentId (or consent_id), eventTimestamp ({@code YYYY-MM-DDTHHhmm:ss}).
-     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin, clientSSId, serverASId.
+     * eventTimestamp ({@code YYYY-MM-DDTHHhmm:ss}). {@code consent_id} is required
+     * only for Fase 2/3 Response events with status 200–299 (except webhook exceptions).
+     * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin.
+     * {@code clientSSId} and {@code serverASId} are required on Fase 2/3 (optional on Fase 1).
      * Opcional: X-Mop-Reportid (gerado se ausente).
      * Response does not include trace object; trace is only present in the final JSON (MessageDTO) sent internally.
      *
@@ -85,9 +87,9 @@ public class AnonymizerController {
      * @param httpType         HTTP message type - Request or Response (required)
      * @param statusCode       HTTP status code (required when httpType is Response; optional when Request)
      * @param traceOrigin      Trace event origin, e.g. CLIENT (optional)
-     * @param clientSSId     Client SS identifier - receiver (optional)
-     * @param serverASId     Server AS identifier - transmitter (optional)
-     * @param consentId      Consent identifier (required header; also accepts {@code consent_id})
+     * @param clientSSId     Client SS identifier - receiver (required on Fase 2/3)
+     * @param serverASId     Server AS identifier - transmitter (required on Fase 2/3)
+     * @param consentId      Consent identifier from header {@code consent_id} (required on Fase 2/3 Response 2xx)
      * @param eventTimestamp Instant of the interaction event (required header {@code YYYY-MM-DDTHHhmm:ss})
      * @param headers        All request headers
      * @return ResponseEntity with delivered (200), accepted-for-retry (202) or error (400/500)
@@ -105,14 +107,13 @@ public class AnonymizerController {
             @RequestHeader(value = CLIENT_SS_ID, required = false) String clientSSId,
             @RequestHeader(value = SERVER_AS_ID, required = false) String serverASId,
             @RequestHeader(value = CONSENT_ID, required = false) String consentId,
-            @RequestHeader(value = CONSENT_ID_SNAKE, required = false) String consentIdSnake,
             @RequestHeader(value = EVENT_TIMESTAMP, required = false) String eventTimestamp,
             @RequestHeader Map<String, String> headers) {
 
         LOGGER.debug("Received POST request. Payload length: {}",
                 requestBody != null ? requestBody.length() : 0);
 
-        String resolvedConsentId = firstNonBlank(consentId, consentIdSnake);
+        String resolvedConsentId = firstNonBlank(consentId);
         String resolvedEventTimestamp = firstNonBlank(eventTimestamp);
         HeaderValidator.ValidationResult validationResult = headerValidator.validate(
                 correlationId, origin, path, operation, httpType, statusCode,

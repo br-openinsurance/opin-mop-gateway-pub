@@ -45,7 +45,7 @@ public class RequestHeadersBuilder {
      * @param headers        Map of all request headers
      * @param clientSSId     Client SS identifier
      * @param serverASId     Server AS identifier
-     * @param consentId      Consent identifier (optional header {@code consentId} / {@code consent_id})
+     * @param consentId      Consent identifier (header {@code consent_id})
      * @param eventTimestamp Instant of the interaction event (header or JSON {@code eventTimestamp})
      * @return Built RequestHeadersDTO
      */
@@ -71,8 +71,7 @@ public class RequestHeadersBuilder {
                 : getHeaderIgnoreCase(headers, HttpHeaderConstants.TRACE_ORIGIN);
         String resolvedConsentId = firstNonBlank(
                 consentId,
-                getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID),
-                getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID_SNAKE));
+                getHeaderIgnoreCase(headers, HttpHeaderConstants.CONSENT_ID));
         String resolvedEventTimestamp = firstNonBlank(
                 eventTimestamp,
                 getHeaderIgnoreCase(headers, HttpHeaderConstants.EVENT_TIMESTAMP));
@@ -159,9 +158,6 @@ public class RequestHeadersBuilder {
         return copy;
     }
 
-    /**
-     * Puts canonical {@code consentId} into {@code request.header} and drops alternate {@code consent_id} key.
-     */
     private static Map<String, String> syncEventTimestampInHeaders(Map<String, String> headers, String eventTimestamp) {
         Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
         removeHeaderIgnoreCase(copy, HttpHeaderConstants.EVENT_TIMESTAMP);
@@ -171,10 +167,11 @@ public class RequestHeadersBuilder {
         return copy;
     }
 
+    /** Puts canonical {@code consent_id} into {@code request.header}. */
     private static Map<String, String> syncConsentIdInHeaders(Map<String, String> headers, String consentId) {
         Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
-        removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID_SNAKE);
         removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID);
+        removeHeaderIgnoreCase(copy, "consentId");
         if (consentId != null && !consentId.isBlank()) {
             copy.put(HttpHeaderConstants.CONSENT_ID, consentId);
         }

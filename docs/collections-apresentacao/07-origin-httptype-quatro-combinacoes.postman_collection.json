@@ -72,6 +72,7 @@
           { "key": "operation", "value": "POST" },
           { "key": "httpType", "value": "Response", "description": "Valida response body do statusCode." },
           { "key": "statusCode", "value": "201", "description": "POST consents v3 sucesso = 201." },
+          { "key": "consent_id", "value": "urn:prudential:C1DD93123", "description": "Obrigatório em Response 2xx das Fases 2 e 3." },
           { "key": "clientSSId", "value": "{{clientSSId}}" },
           { "key": "serverASId", "value": "{{serverASId}}" }
         ],
@@ -97,6 +98,7 @@
           { "key": "operation", "value": "POST" },
           { "key": "httpType", "value": "Response", "description": "Valida o mesmo response body (201)." },
           { "key": "statusCode", "value": "201", "description": "Obrigatório em Response." },
+          { "key": "consent_id", "value": "urn:prudential:C1DD93123", "description": "Obrigatório em Response 2xx das Fases 2 e 3." },
           { "key": "clientSSId", "value": "{{clientSSId}}" },
           { "key": "serverASId", "value": "{{serverASId}}" }
         ],

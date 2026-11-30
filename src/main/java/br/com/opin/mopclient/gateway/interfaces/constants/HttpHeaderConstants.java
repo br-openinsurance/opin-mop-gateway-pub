@@ -14,10 +14,10 @@ public final class HttpHeaderConstants {
     /** Header name for origin. */
     public static final String ORIGIN = "origin";
 
-    /** Header name for clientSSId (receiver). */
+    /** Header name for clientSSId (receiver). Required on Fase 2/3; optional on Fase 1. */
     public static final String CLIENT_SS_ID = "clientSSId";
 
-    /** Header name for serverASId (transmitter). */
+    /** Header name for serverASId (transmitter). Required on Fase 2/3; optional on Fase 1. */
     public static final String SERVER_AS_ID = "serverASId";
 
     /** Header name for path. */
@@ -39,13 +39,10 @@ public final class HttpHeaderConstants {
     public static final String TRACE_ORIGIN = "traceOrigin";
 
     /**
-     * Consent identifier ({@code consentId} / {@code consent_id}).
-     * Required HTTP header on every {@code POST /anonymize/data} event.
+     * Consent identifier HTTP header ({@code consent_id}).
+     * Required on Fase 2/3 Response events with status 200–299 (except webhook exceptions).
      */
-    public static final String CONSENT_ID = "consentId";
-
-    /** Alternate snake_case form accepted for {@link #CONSENT_ID}. */
-    public static final String CONSENT_ID_SNAKE = "consent_id";
+    public static final String CONSENT_ID = "consent_id";
 
     /**
      * Instant of the interaction event as reported by the participant ({@code YYYY-MM-DDTHHhmm:ss}).

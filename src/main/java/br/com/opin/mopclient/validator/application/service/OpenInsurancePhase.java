@@ -33,4 +33,9 @@ public enum OpenInsurancePhase {
     public String label() {
         return label;
     }
+
+    /** Fases 2, 3 e transversais (consents/resources) — exigem identificadores SS/AS no rastreio. */
+    public boolean isFase2Or3() {
+        return this == FASE_2 || this == FASE_3 || this == FASE_2_AND_3;
+    }
 }

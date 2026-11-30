@@ -196,6 +196,7 @@ Referência de implementação: `ConsentFunnelController`, `ConsentFunnelOpenApi
 Este documento é o item **11** do [sumário do README](../README.md#sumário).
 
 - [README — Funil de consentimentos (PCM)](../README.md#funil-de-consentimentos-pcm--documentação)
+- [`REDOC.md`](REDOC.md) — ReDoc do contrato (`GET /v1/docs?spec=funil`)
 - [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) — headers FAPI × MOP × funil PCM
-- [`release-notes.md`](release-notes.md#v1-0-9) — versão atual **1.0.9** (JDK 17.0.21 / CVE-2026-94103, funil sandbox, contrato fechado)
+- [`release-notes.md`](release-notes.md#v2-0-0) — versão atual **2.0.0** (`consent_id` / `eventTimestamp` por fase, inventário de endpoints, JDK 17.0.21)
 - [`06-funil-consents-por-step.postman_collection.json`](collections-apresentacao/06-funil-consents-por-step.postman_collection.json)

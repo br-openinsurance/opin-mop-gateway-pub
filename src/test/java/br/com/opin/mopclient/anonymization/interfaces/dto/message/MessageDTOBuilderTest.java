@@ -21,7 +21,7 @@ class MessageDTOBuilderTest {
 
     private static final String CORRELATION_ID = "corr-123";
     private static final String TRACE_ORIGIN = "CLIENT";
-    private static final String METADATA_VERSION = "1.0.5";
+    private static final String METADATA_VERSION = "2.0.0";
     private static final String METADATA_ENVIRONMENT = "sandbox";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
