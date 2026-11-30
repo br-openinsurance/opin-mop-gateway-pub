@@ -159,9 +159,9 @@ path: {path_MOP}
 operation: {GET|POST|PUT|DELETE}
 httpType: {Request|Response}
 statusCode: {obrigatório quando httpType=Response — use o status da spec OpenAPI, ex.: 201 para POST /consents}
-consentId: {obrigatório em Response 2xx de fases 2 e 3 — também aceito como consent_id}
-clientSSId: {receptora}
-serverASId: {transmissora}
+consent_id: {obrigatório em Response 2xx de fases 2 e 3}
+clientSSId: {obrigatório nas Fases 2 e 3 — receptora}
+serverASId: {obrigatório nas Fases 2 e 3 — transmissora}
 traceOrigin: {opcional, ex.: CLIENT}
 Content-Type: application/json
 
@@ -183,15 +183,19 @@ A mesma transação correlaciona os quatro eventos pelo mesmo `X-Correlation-Id`
 
 `httpType=Response` sem `statusCode` → **HTTP 400**.
 
-#### Header `consentId` / `consent_id` (obrigatório)
+#### Header `consent_id`
 
 Vale **somente** para `POST /v1/anonymize/data`. **Não** faz parte do contrato do funil (`POST /v1/data-funil-consents`).
 
-Mesmo nível de `origin` e `operation`: **obrigatório em todo evento**. Aceita `consentId` ou `consent_id`. Somente URN (RFC8141), max. 256 caracteres, ex. `urn:prudential:C1DD93123`. O valor entra em `request.header.consentId` e em `trace.consentId`. Ausência → **HTTP 400**; formato inválido → **HTTP 400**; o evento **não** é enviado ao MOP.
+Header HTTP: **`consent_id`**. Não enviar `consentId` no header. Somente URN (RFC8141), max. 256 caracteres, ex. `urn:prudential:C1DD93123`. O valor entra em `request.header.consent_id`.
+
+- **Obrigatório:** Response com status **200–299** nas Fases 2 e 3 (exceto webhooks). Ausência → **HTTP 400**.
+- **Opcional:** Fase 1 (dados abertos); `httpType=Request` (ex. POST de criação de consentimento); Response 4xx/5xx.
+- Se o header for enviado em qualquer cenário, formato inválido → **HTTP 400**.
 
 #### Header `eventTimestamp` (obrigatório)
 
-Vale **somente** para `POST /v1/anonymize/data`. Mesmo nível de `origin` e `operation`: **obrigatório em todo evento**.
+Vale **somente** para `POST /v1/anonymize/data`. **Obrigatório em todo evento** (todas as fases).
 
 - Formato: `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`).
 - Ingresso: header HTTP `eventTimestamp`.

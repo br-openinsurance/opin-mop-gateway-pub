@@ -35,7 +35,7 @@ flowchart LR
 | Contexto | Quem recebe | O que são | Exemplos |
 |----------|-------------|-----------|----------|
 | **A. APIs Open Insurance (aplicação)** | Outro participante (transmissora/receptora) | Headers **FAPI-BR / Open Insurance** da transação real | `Authorization`, `x-fapi-interaction-id`, `x-fapi-auth-date`, `x-idempotency-key`, `x-customer-user-agent`, `x-fapi-customer-ip-address` |
-| **B. MOP Client — rastreio (`POST /data`)** | **Seu** MOP Client Gateway | Headers **MOP de trace** que descrevem *qual* operação você reporta | `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `statusCode` (condicional), `consentId`/`consent_id` (**obrigatório** em Response 2xx de fases 2/3), opcionais `clientSSId`, `serverASId`, `traceOrigin`, `X-Mop-Reportid` |
+| **B. MOP Client — rastreio (`POST /data`)** | **Seu** MOP Client Gateway | Headers **MOP de trace** que descrevem *qual* operação você reporta | `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `statusCode` (condicional), `consent_id` (**obrigatório** em Response 2xx de fases 2/3), `clientSSId`/`serverASId` (**obrigatórios** nas Fases 2 e 3), opcionais `traceOrigin`, `X-Mop-Reportid` |
 | **C. MOP Client — funil PCM (`POST /data-funil-consents`)** | **Seu** MOP Client Gateway | **Sem** headers MOP de trace; IDs vão **no corpo JSON** | `correlationId`, `consentId`, `step`, `clientSSId`, `serverASId`, … |
 
 ```mermaid
@@ -173,15 +173,15 @@ Etiquetas do **relatório** enviado ao **seu** MOP Client Gateway:
 | `operation` | Verbo HTTP original | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, … |
 | `httpType` | Tipo da mensagem reportada | `Request` ou `Response` |
 | `statusCode` | Status HTTP da mensagem original | **Obrigatório** quando `httpType=Response`; opcional quando `Request` |
-| `consentId` / `consent_id` | Identificador do consentimento (só rastreio `/data`) | **Obrigatório** em todo evento. URN RFC8141 (ex. `urn:prudential:C1DD93123`). Ausência ou formato inválido → **HTTP 400**. Ecoado em `request.header.consentId`. **Não** é header do funil PCM |
+| `consent_id` | Identificador do consentimento (só rastreio `/data`) | **Obrigatório** em Response 200–299 das Fases 2 e 3 (exceto webhooks). **Opcional** na Fase 1, em Request e em 4xx/5xx. URN RFC8141. Quando obrigatório, ausência → **HTTP 400**. **Não** é header do funil PCM |
 | `eventTimestamp` | Instante do evento informado pela participante | **Obrigatório** em todo evento. Formato `YYYY-MM-DDTHHhmm:ss` (ex. `2026-11-03T15h42:33`). Ausência ou formato inválido → **HTTP 400**. Ecoado em `trace.eventTimestamp` e enviado à PCM sem substituição pela hora de recebimento |
+| `clientSSId` | Identificador da receptora (SS) | **Obrigatório** nas Fases 2 e 3 (Request e Response). **Opcional** na Fase 1. Ausência quando obrigatório → **HTTP 400** |
+| `serverASId` | Identificador da transmissora (AS) | **Obrigatório** nas Fases 2 e 3 (Request e Response). Sem o header o MOP Server rejeita `trace.serverASId`. **Opcional** na Fase 1 |
 
 ### Opcionais (gateway)
 
 | Header | Quando usar |
 |--------|-------------|
-| `clientSSId` | Fases **2 e 3** — identificador da receptora (SS) |
-| `serverASId` | Identificador da transmissora (AS) |
 | `traceOrigin` | Origem do trace (ex.: `CLIENT`) |
 | `X-Mop-Reportid` | Rastreio interno MOP; gerado se omitido |
 
@@ -283,7 +283,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
   -H "origin: server" \
   -H "httpType: Response" \
   -H "statusCode: 201" \
-  -H "consentId: urn:bancoex:C1DD33123" \
+  -H "consent_id: urn:bancoex:C1DD33123" \
   -H "path: /open-insurance/consents/v3/consents" \
   -H "operation: POST" \
   -H "clientSSId: RECEPTORA-A" \
@@ -346,7 +346,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
 - [ ] Endpoint: `POST /v1/anonymize/data`.  
 - [ ] Preencho `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`.  
 - [ ] Se Response, mando `statusCode` da **spec**.  
-- [ ] Se Response 2xx de fase 2/3 no **rastreio** (`/data`), mando `consentId` (ou `consent_id`) — **obrigatório** (não confundir com o `consentId` do body do funil PCM).  
+- [ ] Em todo evento do **rastreio** (`/data`) mando `eventTimestamp`. Em **Response 2xx** das Fases 2 e 3 mando também `consent_id`. Na **Fase 1**, em **Request** e em **4xx/5xx** o `consent_id` pode ser omitido (não confundir com o `consentId` do body do funil PCM).  
 - [ ] Não espero que headers FAPI “sirvam” no lugar dos headers MOP.
 
 Detalhes: [`README.md` — Contrato da API](../README.md#contrato-da-api) · [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md).
@@ -373,8 +373,8 @@ Cada produto tem sua spec em `src/main/resources/swagger/v2/`. **Não existe sch
 | Fase | Produtos típicos | `clientSSId` no gateway |
 |------|------------------|-------------------------|
 | **Fase 1** | `products-services`, `data_channels`, catálogos | Opcional / em geral não aplicável |
-| **Fase 2** | `customers`, `insurance-*` | Relevante quando receptora reporta |
-| **Fase 3** | `quote-*`, iniciação | Relevante quando receptora reporta |
+| **Fase 2** | `customers`, `insurance-*` | **Obrigatório** (e `serverASId` também) |
+| **Fase 3** | `quote-*`, iniciação | **Obrigatório** (e `serverASId` também) |
 
 Mapa: [`SWAGGER_FASES.md`](SWAGGER_FASES.md). Fórmula do `path`: [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md).
 
@@ -505,7 +505,7 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 |---------|-------------------------|-----------------------------------|
 | Headers MOP (`origin`, `path`, …) | **Sim — obrigatórios** | **Não utiliza** |
 | `Content-Type` | `application/json` | Ingresso `application/json`. Saída `/metrics`: JWT se `MOP_PAYLOAD_SIGNING_ENABLED=true`; JSON em claro se `false` (igual ao `/process`) |
-| Identificadores | Headers (incl. `consentId` quando Response 2xx fase 2/3) + body | **Corpo JSON:** `correlationId`, `consentId`, `step`, org/SS IDs, … — o `consentId` do funil **não** é o header do rastreio |
+| Identificadores | Headers (incl. `consent_id` quando Response 2xx fase 2/3) + body | **Corpo JSON:** `correlationId`, `consentId`, `step`, org/SS IDs, … — o `consentId` do funil **não** é o header do rastreio |
 | Validação OpenAPI | Spec do produto em `swagger/v2/` conforme `path` | Spec PCM `consent-funnel-ingestion.yaml` + regras por `step` |
 | Fila de retry / `/process` | Sim (fluxo principal) | **Não** — fluxo independente |
 
@@ -561,6 +561,7 @@ Endpoint: **`POST {context-path}/data-funil-consents`** (padrão: `POST /v1/anon
 | [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md) | Cenários de teste de headers e validação |
 | [`VARIAVEIS_DE_AMBIENTE.md`](VARIAVEIS_DE_AMBIENTE.md) | Variáveis de deploy (URLs MOP, JWS, funil PCM) |
 | [`WORKSHOP_SQUAD_HUB_MOP_CLIENT.md`](WORKSHOP_SQUAD_HUB_MOP_CLIENT.md) | Roteiro da apresentação Squad Hub |
+| [`REDOC.md`](REDOC.md) | ReDoc no gateway (`GET /v1/docs` e `?spec=funil`) |
 | [`mop-gateway-api-specification.yml`](../src/main/resources/mop-gateway-api-specification.yml) | OpenAPI do próprio gateway |
 | [`swagger/v2/`](../src/main/resources/swagger/v2/) | Specs usadas na validação — **uma por produto** |
 

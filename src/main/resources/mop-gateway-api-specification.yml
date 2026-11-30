@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: "MOP Client API"
-  version: "1.0.0"
+  version: "2.0.0"
   description: |
     Especificação alinhada ao **MOP Client** (Spring Boot).
 
@@ -51,15 +51,17 @@ paths:
         Contrato espelha `AnonymizerController.receivedRequest`.
 
         **Headers obrigatórios:**
-        `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `consentId` (ou `consent_id`), `eventTimestamp`.
+        `X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`, `eventTimestamp`. Header condicional: `consent_id`.
 
         **Header condicional:** `statusCode` — opcional quando `httpType=Request`; **obrigatório** quando `httpType=Response` (100–599).
 
-        **Header `consentId` / `consent_id`:** obrigatório em todo evento deste endpoint. Propagado em `request.header.consentId` e `trace.consentId`. Ausência, nulo ou vazio → HTTP 400; o evento não é enviado ao MOP. **Não se aplica** ao funil (`POST /data-funil-consents`).
+        **Header `consent_id`:** obrigatório em Response 200–299 das Fases 2 e 3 (exceto webhooks). Opcional na Fase 1, em Request e em 4xx/5xx. Ecoado em `request.header.consent_id`. Ausência quando obrigatório → HTTP 400. **Não se aplica** ao funil (`POST /data-funil-consents`).
 
         **Header `eventTimestamp`:** obrigatório em todo evento. Formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM sem substituição pela hora de recebimento. Ausência ou formato inválido → HTTP 400; o evento não é enviado.
 
-        **Headers opcionais:** `traceOrigin`, `clientSSId`, `serverASId`, `X-Mop-Reportid`.
+        **Headers `clientSSId` e `serverASId`:** obrigatórios em todo evento das Fases 2 e 3 (ecoados em `trace.clientSSId` / `trace.serverASId`). Opcionais na Fase 1. Ausência quando obrigatório → HTTP 400.
+
+        **Headers opcionais:** `traceOrigin`, `X-Mop-Reportid`.
 
         **Corpo:** JSON opcional. O objeto de rastreio completo (`MessageDTO`) **não** é devolvido na resposta HTTP; a resposta expõe `context`, `request`, `validations` e `response` (quando houver entrega síncrona ao MOP).
 
@@ -73,8 +75,7 @@ paths:
         - $ref: '#/components/parameters/operationHeader'
         - $ref: '#/components/parameters/httpTypeHeader'
         - $ref: '#/components/parameters/statusCodeHeader'
-        - $ref: '#/components/parameters/consentIdHeader'
-        - $ref: '#/components/parameters/consentIdSnakeHeader'
+        - $ref: '#/components/parameters/consent_idHeader'
         - $ref: '#/components/parameters/eventTimestampHeader'
         - $ref: '#/components/parameters/traceOriginHeader'
         - $ref: '#/components/parameters/clientSSIdHeader'
@@ -327,34 +328,23 @@ components:
         pattern: "^[1-5][0-9]{2}$"
         example: "201"
 
-    consentIdHeader:
-      name: "consentId"
+    consent_idHeader:
+      name: "consent_id"
       in: "header"
       description: |
-        Identificador do consentimento Open Insurance no **rastreio** (`POST /anonymize/data`). **Obrigatório** em
-        todo evento (mesmo nível de `origin`/`operation`). Alternativa aceita: header `consent_id`.
-        Valor ecoado em `request.header.consentId` e em `trace.consentId`.
+        Identificador do consentimento Open Insurance no **rastreio** (`POST /anonymize/data`). Header HTTP: **`consent_id`**.
+        **Obrigatório** em Response 200–299 das Fases 2 e 3 (exceto webhooks). **Opcional** na Fase 1, em Request e em 4xx/5xx.
+        Valor ecoado em `request.header.consent_id`.
         Deve ser URN (RFC8141), pattern `^urn:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:[a-zA-Z0-9()+,\-.:=@;$_!*'%/?#]+$`, maxLength 256.
-        Ausência, nulo ou vazio → HTTP 400 (`Header 'consentId' is required and cannot be empty`).
-        Formato inválido → HTTP 400 (`Header 'consentId' must be a URN (RFC8141)...`). O evento não é enviado ao MOP.
-        **Não** faz parte do contrato do funil de consentimentos (`POST /data-funil-consents`) além do mesmo formato URN no JSON.
-      required: true
+        Quando obrigatório, ausência → HTTP 400 (`Header 'consent_id' is required and cannot be empty`).
+        Formato inválido → HTTP 400 (`Header 'consent_id' must be a URN (RFC8141)...`). O evento não é enviado ao MOP.
+        **Não** faz parte do contrato do funil (`POST /data-funil-consents`) — lá o campo JSON continua `consentId`.
+      required: false
       schema:
         type: string
         maxLength: 256
         pattern: "^urn:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}:[a-zA-Z0-9()+,\\-.:=@;$_!*'%/?#]+$"
         example: "urn:prudential:C1DD93123"
-
-    consentIdSnakeHeader:
-      name: "consent_id"
-      in: "header"
-      description: |
-        Forma alternativa de `consentId`. Quando ambos forem enviados, prevalece `consentId`.
-        Mesmas regras de obrigatoriedade do header `consentId`.
-      required: false
-      schema:
-        type: string
-        example: "urn:opin:consent-abc"
 
     eventTimestampHeader:
       name: "eventTimestamp"
@@ -376,7 +366,9 @@ components:
       name: "clientSSId"
       in: "header"
       description: |
-        Identificador da parte receptora (SS). Opcional; quando ausente ou em branco, o gateway usa `origin` na resposta e no trace interno.
+        Identificador da parte receptora (SS). **Obrigatório** nas Fases 2 e 3 (Request e Response).
+        **Opcional** na Fase 1. Ausência quando obrigatório → HTTP 400
+        (`Header 'clientSSId' is required for Fase 2/3 events and cannot be empty`).
       required: false
       schema:
         type: string
@@ -385,7 +377,11 @@ components:
     serverASIdHeader:
       name: "serverASId"
       in: "header"
-      description: "Identificador da parte transmissora (AS). Opcional."
+      description: |
+        Identificador da parte transmissora (AS). **Obrigatório** nas Fases 2 e 3 (Request e Response).
+        **Opcional** na Fase 1. Sem este header o MOP Server rejeita `trace.serverASId` (ex. `insurance-auto`).
+        Ausência quando obrigatório → HTTP 400
+        (`Header 'serverASId' is required for Fase 2/3 events and cannot be empty`).
       required: false
       schema:
         type: string

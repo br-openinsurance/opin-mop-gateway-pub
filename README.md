@@ -12,20 +12,20 @@ API HTTP **auto-hospedada** que cada participante do **Open Insurance Brasil** i
 > **Explicação detalhada:** `[docs/ALERTA_HEADERS_README.md](docs/ALERTA_HEADERS_README.md)`
 
 > [!NOTE]
-> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v1.0.9`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch `main` publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: `v2.0.0`), e não pelo nome da branch. A branch `develop` permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
 > ```
 >
-> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v1-0-9)`.
+> Detalhes: `[docs/release-notes.md](docs/release-notes.md#v2-0-0)`.
 
 > [!IMPORTANT]
 > Este repositório **substitui** os antigos `mop-client-data-validator-pub` e `opin-mop-client-anonymization-pub`. Não é necessário implantar/configurar aqueles componentes — basta atualizar a imagem deste gateway.
 
 > [!NOTE]
 > **Endpoints do MOP Server (por ambiente)**
->MOP_PAYLOAD_SIGNING_ENABLED=falseMOP_PAYLOAD_SIGNING_ENABLED=falsecficou muito bom apresetação
+>
 > Configure `EXTERNAL_REQUEST_URL` e `EXTERNAL_API_DATA_ANONYMIZATION` com a URL **completa** do ambiente em que o gateway irá operar. Credenciais JWS (`JWS_KID`, `JWS_ORG_ID`, chave privada) devem estar cadastradas no **mesmo** ambiente.
 >
 >
@@ -94,10 +94,10 @@ Em produção, o **MOP Client** pode ser implantado com o **Helm Chart** publica
 - **[Instalação via Helm —](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/feat/mop-client-install/docs/INSTALA_MOP_CLIENT.md)** `INSTALA_MOP_CLIENT.md` (branch `feat/mop-client-install`)
 - Resumo e links neste repositório: `[docs/INSTALACAO.md](docs/INSTALACAO.md)`
 
-Imagem Docker de **produção** (GHCR, release **1.0.9**, branch `main`):
+Imagem Docker de **produção** (GHCR, release **2.0.0**, branch `main`):
 
 ```bash
-docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
 ```
 
 > Homologação/sandbox: use a tag `develop` — ver [Início rápido](#início-rápido--rodando-em-até-10-minutos).
@@ -417,7 +417,14 @@ Seu cliente HTTP **precisa** lidar com ambos os formatos.
 
 > Detalhes sobre headers FAPI × MOP e diferenças por produto: `[docs/ALERTA_HEADERS_README.md](docs/ALERTA_HEADERS_README.md)` (ver também o [alerta no início deste README](#mop-client)).
 
+### ReDoc (OpenAPI interativa)
 
+Com o gateway no ar, abra o **ReDoc**:
+
+- Rastreio: `GET {context-path}/docs` (padrão `http://localhost:8081/v1/docs`)
+- Funil: `GET {context-path}/docs?spec=funil`
+
+YAML: `{context-path}/docs/specs/gateway.yml` e `{context-path}/docs/specs/funil.yml`. Guia: [`docs/REDOC.md`](docs/REDOC.md).
 
 ### Endpoint
 
@@ -434,8 +441,10 @@ Seu cliente HTTP **precisa** lidar com ambos os formatos.
 | `operation`        | Verbo HTTP da operação original.                                                          | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, `TRACE`.                                                                                                                                 | `POST`                                 |
 | `httpType`         | Tipo da mensagem HTTP no fluxo MOP.                                                       | `Request` ou `Response` (case-insensitive). Independente de `origin`. `Request` valida requestBody; `Response` valida response e exige `statusCode`.                                                 | `Request`                              |
 | `statusCode`       | Código HTTP da mensagem original.                                                         | **Condicional:** opcional quando `httpType=Request`; **obrigatório** quando `httpType=Response` (100–599). Com `Response`, use o status da **spec Open Insurance** (ex.: `201` no POST consents v3). | `201`                                  |
-| `consentId` / `consent_id` | Identificador do consentimento no **rastreio**. | **Obrigatório** em todo `POST /anonymize/data` (mesmo nível de `origin`/`operation`). Somente URN RFC8141 (`urn:<namespace>:<id>`, max. 256), ex. `urn:prudential:C1DD93123`. Aceita os dois nomes; ecoado em `request.header.consentId` e `trace.consentId`. Ausência → **HTTP 400**; formato inválido → **HTTP 400**. **Não** se aplica ao funil (lá o `consentId` vai no JSON, no mesmo formato URN). | `urn:prudential:C1DD93123` |
-| `eventTimestamp` | Instante do evento de interação informado pela participante. | **Obrigatório** em todo `POST /anonymize/data` (mesmo nível de `origin`/`operation`). Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM **sem** substituir pelo horário de recebimento. Ausência → **HTTP 400** (`Header 'eventTimestamp' is required and cannot be empty`); formato inválido → **HTTP 400**. O evento **não** é enviado. **Não** se aplica ao funil. | `2026-11-03T15h42:33` |
+| `consent_id` | Identificador do consentimento no **rastreio**. | **Obrigatório** só em Response 200–299 das Fases 2 e 3 (exceto webhooks). **Opcional** na Fase 1, em Request e em 4xx/5xx. URN RFC8141 (máx. 256). Ausência quando obrigatório, ou formato inválido, → **HTTP 400**. Não vale para o funil. | `urn:prudential:C1DD93123` |
+| `eventTimestamp` | Instante do evento de interação informado pela participante. | **Obrigatório** em todo `POST /anonymize/data` (todas as fases). Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM **sem** substituir pelo horário de recebimento. Ausência → **HTTP 400** (`Header 'eventTimestamp' is required and cannot be empty`); formato inválido → **HTTP 400**. O evento **não** é enviado. **Não** se aplica ao funil. | `2026-11-03T15h42:33` |
+| `clientSSId` | Identificador da receptora (SS). | **Obrigatório** em todo evento das **Fases 2 e 3** (Request e Response). Sem o header o MOP Server rejeita `trace.clientSSId` (ex. `insurance-auto`). **Opcional** na Fase 1. Ausência quando obrigatório → **HTTP 400**. | `RECEPTORA-A` |
+| `serverASId` | Identificador da transmissora (AS). | **Obrigatório** em todo evento das **Fases 2 e 3** (Request e Response). Sem o header o MOP Server rejeita `trace.serverASId` (ex. `insurance-auto`). **Opcional** na Fase 1. Ausência quando obrigatório → **HTTP 400**. Header: **`serverASId`** (não `serverasid`). | `TRANSMISSORA-B` |
 
 
 
@@ -445,8 +454,6 @@ Seu cliente HTTP **precisa** lidar com ambos os formatos.
 
 | Header           | Descrição                           | Comportamento                                                         | Exemplo               |
 | ---------------- | ----------------------------------- | --------------------------------------------------------------------- | --------------------- |
-| `clientSSId`     | Identificador da receptora (SS).    | Ecoado em `context.clientSSId`; se ausente, usa `origin` na resposta. | `RECEPTORA-A`         |
-| `serverASId`     | Identificador da transmissora (AS). | Ecoado em `context.serverASId`; string vazia se ausente.              | `TRANSMISSORA-B`      |
 | `traceOrigin`    | Origem do evento de trace.          | Repassado ao MOP em `trace.traceOrigin` do `MessageDTO`.              | `CLIENT`              |
 | `X-Mop-Reportid` | ID de rastreio MOP interno.         | Gerado pelo gateway se omitido.                                       | `mop-report-7f3c9a2b` |
 
@@ -501,7 +508,7 @@ curl -i -X POST http://localhost:8080/v1/anonymize/data \
   -H "origin: server" \
   -H "httpType: Response" \
   -H "statusCode: 201" \
-  -H "consentId: urn:prudential:C1DD93123" \
+  -H "consent_id: urn:prudential:C1DD93123" \
   -H "path: /open-insurance/consents/v3/consents" \
   -H "operation: POST" \
   -H "Content-Type: application/json" \
@@ -849,7 +856,7 @@ Todos sob `/v1/anonymize/actuator/*`:
 
 Canal próprio de métricas PCM (`POST /v1/data-funil-consents`), separado do rastreio `POST /v1/anonymize/data`. Não usa headers MOP de trace — os identificadores vão no JSON.
 
-Documentação completa: [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).
+Documentação completa: [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md). ReDoc: `GET {context-path}/docs?spec=funil` — [`docs/REDOC.md`](docs/REDOC.md).
 
 ---
 
@@ -869,6 +876,7 @@ Documentação completa: [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md).
 - `[docs/PATH_MOP_HEADER.md](docs/PATH_MOP_HEADER.md)` — fórmula do header `path` e specs em `swagger/v2/`.
 - `[wiki.md](wiki.md#varreduras-de-vulnerabilidade)` — varreduras de vulnerabilidade (Trivy, Tenable).
 - `[wiki.md](wiki.md)` — arquitetura interna.
+- `[docs/REDOC.md](docs/REDOC.md)` — ReDoc (`GET /v1/docs`) sobre as specs YAML do gateway e do funil.
 - `[src/main/resources/mop-gateway-api-specification.yml](src/main/resources/mop-gateway-api-specification.yml)` — contrato HTTP do gateway.
 - `[src/main/resources/swagger/v2/](src/main/resources/swagger/v2/)` — specs Open Insurance usadas na validação.
 

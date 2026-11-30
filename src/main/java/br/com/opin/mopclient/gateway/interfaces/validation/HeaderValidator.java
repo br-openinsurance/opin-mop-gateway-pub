@@ -1,12 +1,18 @@
 package br.com.opin.mopclient.gateway.interfaces.validation;
 
+import br.com.opin.mopclient.gateway.application.service.ConsentIdValidationService;
+import br.com.opin.mopclient.gateway.interfaces.dto.RequestHeadersDTO;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpMethod;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpType;
 import br.com.opin.mopclient.shared.util.ConsentIdUrnFormat;
 import br.com.opin.mopclient.shared.util.EventTimestampFormat;
+import br.com.opin.mopclient.validator.application.service.OpenApiCurrentSpecRegistry;
+import br.com.opin.mopclient.validator.application.service.OpenInsurancePhase;
 import br.com.opin.mopclient.validator.shared.util.OpenApiPathMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+
+import java.util.Objects;
 
 /**
  * Validates HTTP request headers for anonymization requests.
@@ -24,6 +30,17 @@ public class HeaderValidator {
     private static final int STATUS_CODE_MIN = 100;
     private static final int STATUS_CODE_MAX = 599;
 
+    private final ConsentIdValidationService consentIdValidationService;
+    private final OpenApiCurrentSpecRegistry specRegistry;
+
+    public HeaderValidator(
+            ConsentIdValidationService consentIdValidationService,
+            OpenApiCurrentSpecRegistry specRegistry) {
+        this.consentIdValidationService = Objects.requireNonNull(
+                consentIdValidationService, "ConsentIdValidationService cannot be null");
+        this.specRegistry = Objects.requireNonNull(specRegistry, "OpenApiCurrentSpecRegistry cannot be null");
+    }
+
     /**
      * Validates required headers for anonymization requests.
      * correlationId is independent and mandatory (informed by the user in header X-Correlation-Id).
@@ -34,10 +51,11 @@ public class HeaderValidator {
      * @param operation      Operation header value (must be a valid HTTP method)
      * @param httpType         HTTP message type (required: Request or Response)
      * @param statusCode       HTTP status code (required when httpType is Response; optional when Request)
-     * @param clientSSId     Client SS identifier header value (optional; may be null or blank)
-     * @param serverASId     Server AS identifier header value (optional; may be null or blank)
-     * @param consentId      Consent identifier (required; {@code consentId} or {@code consent_id})
-     * @param eventTimestamp Interaction instant (required; {@code YYYY-MM-DDTHHhmm:ss})
+     * @param clientSSId     Client SS identifier; required on Fase 2/3 (optional on Fase 1)
+     * @param serverASId     Server AS identifier; required on Fase 2/3 (optional on Fase 1)
+     * @param consentId      Consent identifier (header {@code consent_id}); required only for
+     *                       Fase 2/3 Response with status 200–299 (except webhook exceptions)
+     * @param eventTimestamp Interaction instant (required on every event; {@code YYYY-MM-DDTHHhmm:ss})
      * @return ValidationResult with error message if validation fails
      */
     public ValidationResult validate(String correlationId, String origin, String path,
@@ -105,13 +123,24 @@ public class HeaderValidator {
                             "Header 'statusCode' must be a valid HTTP status code (%d-%d). Received: '%s'",
                             STATUS_CODE_MIN, STATUS_CODE_MAX, statusCode));
         }
-        if (!StringUtils.hasText(consentId)) {
-            return ValidationResult.error("Header 'consentId' is required and cannot be empty");
+        if (partyIdentifiersRequired(path)) {
+            if (!StringUtils.hasText(clientSSId)) {
+                return ValidationResult.error(
+                        "Header 'clientSSId' is required for Fase 2/3 events and cannot be empty");
+            }
+            if (!StringUtils.hasText(serverASId)) {
+                return ValidationResult.error(
+                        "Header 'serverASId' is required for Fase 2/3 events and cannot be empty");
+            }
         }
-        if (!ConsentIdUrnFormat.isValid(consentId)) {
-            return ValidationResult.error(
-                    "Header 'consentId' must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE
-                            + ". Received: '" + consentId.trim() + "'");
+        if (StringUtils.hasText(consentId)) {
+            if (!ConsentIdUrnFormat.isValid(consentId)) {
+                return ValidationResult.error(
+                        "Header 'consent_id' must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE
+                                + ". Received: '" + consentId.trim() + "'");
+            }
+        } else if (consentIdRequired(path, httpType, statusCode)) {
+            return ValidationResult.error("Header 'consent_id' is required and cannot be empty");
         }
         if (!StringUtils.hasText(eventTimestamp)) {
             return ValidationResult.error("Header 'eventTimestamp' is required and cannot be empty");
@@ -165,6 +194,25 @@ public class HeaderValidator {
                         + "(e.g. /open-insurance/consents/v3/consents). "
                         + "Do not send only the operation segment such as /consents. "
                         + "Effective path after normalization: '" + effective + "'");
+    }
+
+    private boolean partyIdentifiersRequired(String path) {
+        String mopPath = OpenApiPathMatcher.normalizePath(
+                OpenApiPathMatcher.extractOpenInsurancePath(path));
+        if (mopPath == null || mopPath.isBlank()) {
+            return false;
+        }
+        OpenInsurancePhase phase = specRegistry.phaseForPath(mopPath);
+        return phase != null && phase.isFase2Or3();
+    }
+
+    private boolean consentIdRequired(String path, String httpType, String statusCode) {
+        RequestHeadersDTO headers = RequestHeadersDTO.builder()
+                .path(path)
+                .httpType(httpType)
+                .statusCode(statusCode)
+                .build();
+        return consentIdValidationService.isApplicable(headers);
     }
 
     private static boolean isValidStatusCode(String statusCode) {

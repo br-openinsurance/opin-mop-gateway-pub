@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -88,7 +89,7 @@ class RequestHeadersBuilderTest {
     }
 
     @Test
-    @DisplayName("Resolves consentId from explicit parameter")
+    @DisplayName("Resolves consent_id from explicit parameter")
     void shouldResolveConsentIdFromParameter() {
         stubTraceabilityAndPath();
 
@@ -111,8 +112,8 @@ class RequestHeadersBuilderTest {
     }
 
     @Test
-    @DisplayName("Resolves consent_id from headers map and exposes canonical consentId in request.header")
-    void shouldResolveConsentIdSnakeFromHeadersMap() {
+    @DisplayName("Resolves consent_id from headers map into request.header")
+    void shouldResolveConsentIdFromHeadersMap() {
         stubTraceabilityAndPath();
 
         RequestHeadersDTO dto = headersBuilder.build(
@@ -123,7 +124,7 @@ class RequestHeadersBuilderTest {
                 "Response",
                 "200",
                 null,
-                new HashMap<>(Map.of(HttpHeaderConstants.CONSENT_ID_SNAKE, "urn:opin:consent-snake")),
+                new HashMap<>(Map.of(HttpHeaderConstants.CONSENT_ID, "urn:opin:consent-snake")),
                 null,
                 null,
                 null,
@@ -131,7 +132,31 @@ class RequestHeadersBuilderTest {
 
         assertEquals("urn:opin:consent-snake", dto.getConsentId());
         assertEquals("urn:opin:consent-snake", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
-        assertFalse(dto.getHeaders().containsKey(HttpHeaderConstants.CONSENT_ID_SNAKE));
+        assertNull(dto.getHeaders().get("consentId"));
+    }
+
+    @Test
+    @DisplayName("Drops camelCase consentId from request.header, keeping only consent_id")
+    void shouldDropCamelCaseConsentIdFromHeadersMap() {
+        stubTraceabilityAndPath();
+
+        RequestHeadersDTO dto = headersBuilder.build(
+                "corr-4b",
+                "client",
+                MOP_PATH,
+                "GET",
+                "Response",
+                "200",
+                null,
+                new HashMap<>(Map.of("consentId", "urn:opin:consent-camel")),
+                null,
+                null,
+                "urn:opin:consent-canonical",
+                null);
+
+        assertEquals("urn:opin:consent-canonical", dto.getConsentId());
+        assertEquals("urn:opin:consent-canonical", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
+        assertNull(dto.getHeaders().get("consentId"));
     }
 
     @Test

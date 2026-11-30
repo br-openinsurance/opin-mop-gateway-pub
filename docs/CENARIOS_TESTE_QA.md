@@ -34,18 +34,18 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 | `operation` | **Sim** | Verbo HTTP da operação de negócio original. | Um de: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`, `TRACE` (case-insensitive). | `POST` |
 | `httpType` | **Sim** | Tipo da mensagem HTTP no fluxo MOP. | Apenas `Request` ou `Response` (case-insensitive). | `Request` |
 | `statusCode` | **Condicional** | Código HTTP da mensagem original. | **Opcional** quando `httpType=Request`. **Obrigatório** quando `httpType=Response` (100–599). Com `Response`, use o status da spec (ex.: **201** no POST consents v3). | `201` |
-| `consentId` / `consent_id` | **Sim** | Identificador do consentimento no rastreio. | **Obrigatório** em todo `POST /anonymize/data`. URN RFC8141, max. 256, ex. `urn:prudential:C1DD93123`. Ecoado em `request.header.consentId` e `trace.consentId`. Ausência ou formato inválido → **HTTP 400**. | `urn:prudential:C1DD93123` |
-| `eventTimestamp` | **Sim** | Instante do evento informado pela participante. | Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp`. Ausência ou formato inválido → **HTTP 400**; não envia ao MOP. **Não** se aplica ao funil. | `2026-11-03T15h42:33` |
-| `clientSSId` | **Não** | Identificador da parte **receptora** (SS). | Opcional; ecoado em `context.clientSSId`. | `RECEPTORA-A` |
-| `serverASId` | **Não** | Identificador da parte **transmissora** (AS). | Opcional; ecoado em `context.serverASId`. | `TRANSMISSORA-B` |
+| `consent_id` | **Condicional** | Identificador do consentimento no rastreio. | **Obrigatório** em Response 200–299 das Fases 2 e 3 (exceto webhooks). **Opcional** na Fase 1, em Request e em 4xx/5xx. URN RFC8141. Quando obrigatório, ausência → **HTTP 400**; se enviado, formato inválido → **HTTP 400**. | `urn:prudential:C1DD93123` |
+| `eventTimestamp` | **Sim** | Instante do evento informado pela participante. | **Obrigatório** em todo `POST /anonymize/data`. Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp`. Ausência ou formato inválido → **HTTP 400**; não envia ao MOP. **Não** se aplica ao funil. | `2026-11-03T15h42:33` |
+| `clientSSId` | **Condicional** | Identificador da parte **receptora** (SS). | **Obrigatório** nas Fases 2 e 3 (Request e Response). **Opcional** na Fase 1. Ausência quando obrigatório → **HTTP 400**. | `RECEPTORA-A` |
+| `serverASId` | **Condicional** | Identificador da parte **transmissora** (AS). | **Obrigatório** nas Fases 2 e 3 (Request e Response). Sem o header o MOP Server rejeita `trace.serverASId` (ex. `insurance-auto`). **Opcional** na Fase 1. Ausência quando obrigatório → **HTTP 400**. | `TRANSMISSORA-B` |
 
 **Se faltar qualquer header obrigatório de ingresso** (`X-Correlation-Id`, `origin`, `path`, `operation`, `httpType`): HTTP **400** (formato array de strings do Spring, ex.: `Missing required header: ...`).
 
-**`consentId` e `eventTimestamp`:** obrigatórios em todo evento; ausência, vazio ou `eventTimestamp` em formato inválido → HTTP **400** JSON (`error: Invalid header`) e **não** encaminha ao MOP.
+**`eventTimestamp`:** obrigatório em todo evento; ausência, vazio ou formato inválido → HTTP **400**. **`consent_id`:** obrigatório em Response 2xx das Fases 2 e 3; **opcional** na Fase 1, em Request e em 4xx/5xx.
 
 **Se o valor for inválido** (validado pelo `HeaderValidator`): HTTP **400** com JSON estruturado (`status: ERROR`, `error: Invalid header`, `details: ...`).
 
-**`consentId` e `eventTimestamp`:** obrigatórios em todo `POST /anonymize/data`; sem preenchimento o gateway responde **HTTP 400** e não envia o evento. **Não** se aplicam ao funil.
+**`eventTimestamp`:** obrigatório em todo `POST /anonymize/data`. **`consent_id`:** obrigatório em Response 2xx das Fases 2 e 3; omitir na Fase 1, no Request e em 4xx/5xx. **Não** se aplicam ao funil.
 
 ---
 
@@ -69,11 +69,28 @@ Todos os headers abaixo são enviados na requisição `POST /v1/anonymize/data`.
 
 > **`httpType` e `statusCode`:** `httpType` é sempre obrigatório. `statusCode` só é obrigatório quando `httpType=Response`; com `httpType=Request`, pode ser omitido ou informado (se informado, deve ser 100–599).
 
-> **`consentId` e `eventTimestamp`:** headers obrigatórios em todo `POST /anonymize/data` (mesmo nível de `origin`/`operation`). Ausência ou `eventTimestamp` inválido → HTTP 400; o evento não segue ao MOP. **Não** são regra do funil.
+> **`eventTimestamp`:** obrigatório em todo `POST /anonymize/data`. **`consent_id`:** obrigatório em Response 2xx das Fases 2 e 3; opcional na Fase 1, em Request e em 4xx/5xx. **Não** são regra do funil.
 
 > **Nota `traceOrigin`:** quando informado, é serializado em `trace.traceOrigin` do `MessageDTO` enviado ao MOP. **Não** aparece na resposta HTTP do gateway (`POST /data`).
 
 ---
+
+### Exemplo Fase 1 (`consent_id` omitido; `eventTimestamp` obrigatório)
+
+```http
+POST /v1/anonymize/data HTTP/1.1
+X-Correlation-Id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+origin: client
+path: /open-insurance/channels/v1/branches
+operation: GET
+httpType: Request
+eventTimestamp: 2026-11-03T15h42:33
+Content-Type: application/json
+
+{}
+```
+
+Esperado: **não** HTTP 400 por ausência de `consent_id`. Sem `eventTimestamp` (ou com formato inválido) → HTTP **400**. Se `consent_id` for enviado, deve ser URN RFC8141.
 
 ### Exemplo mínimo (somente obrigatórios)
 
@@ -84,6 +101,9 @@ origin: client
 path: /open-insurance/consents/v3/consents
 operation: POST
 httpType: Request
+clientSSId: RECEPTORA-A
+serverASId: TRANSMISSORA-B
+eventTimestamp: 2026-11-03T15h42:33
 Content-Type: application/json
 
 {
@@ -123,7 +143,7 @@ Content-Type: application/json
 }
 ```
 
-### Exemplo com `httpType=Response` (`statusCode`, `consentId` e `eventTimestamp` obrigatórios)
+### Exemplo com `httpType=Response` (`statusCode`, `consent_id` e `eventTimestamp` obrigatórios)
 
 POST consents v3 — resposta de sucesso na spec é **201** (`ResponseConsent`):
 
@@ -135,7 +155,7 @@ path: /open-insurance/consents/v3/consents
 operation: POST
 httpType: Response
 statusCode: 201
-consentId: urn:prudential:C1DD93123
+consent_id: urn:prudential:C1DD93123
 eventTimestamp: 2026-11-03T15h42:33
 clientSSId: RECEPTORA-A
 serverASId: TRANSMISSORA-B
@@ -154,7 +174,7 @@ path: /open-insurance/customers/v2/personal/identifications
 operation: GET
 httpType: Response
 statusCode: 200
-consentId: urn:opin:consent-abc
+consent_id: urn:opin:consent-abc
 eventTimestamp: 2026-11-03T15h43:01
 Content-Type: application/json
 
@@ -331,15 +351,17 @@ Headers **opcionais** (`traceOrigin`, `X-Mop-Reportid`) não devem ser enviados 
 
 ---
 
-### Cenário 3.6b — `clientSSId` / `serverASId` opcionais (P1)
+### Cenário 3.6b — `clientSSId` / `serverASId` por fase (P0)
 
 **Passos**
-1. Enviar requisição válida **sem** `clientSSId` e `serverASId`.
-2. Repetir omitindo apenas um dos dois.
+1. Fase 1 (`/open-insurance/channels/v1/branches`): enviar requisição válida **sem** `clientSSId` e `serverASId`.
+2. Fase 2 (`/open-insurance/insurance-auto/v2/insurance-auto`, `httpType=Request`): omitir `serverASId` (e/ou `clientSSId`), com os demais headers válidos.
+3. Repetir o passo 2 **marcando** `clientSSId` e `serverASId` (nome exato `serverASId`, não `serverasid`).
 
 **Resultado esperado**
-- HTTP **200** ou **202** (não é erro de header).
-- `context.clientSSId` pode refletir fallback de `origin` quando `clientSSId` ausente.
+- Passo 1: HTTP **200** ou **202** (Fase 1 continua opcional).
+- Passo 2: HTTP **400** (`Header 'serverASId' is required for Fase 2/3 events and cannot be empty` ou equivalente para `clientSSId`). O evento **não** segue ao MOP Server.
+- Passo 3: HTTP **200** ou **202**; `trace.serverASId` preenchido.
 
 ---
 

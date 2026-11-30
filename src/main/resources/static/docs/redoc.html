@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>MOP Client — ReDoc</title>
+  <style>
+    body { margin: 0; padding: 0; }
+    .mop-redoc-bar {
+      font-family: system-ui, sans-serif;
+      background: #1b1f3b;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      padding: 10px 16px;
+    }
+    .mop-redoc-bar a {
+      color: #d7dbff;
+      text-decoration: none;
+    }
+    .mop-redoc-bar a[aria-current="page"] {
+      color: #fff;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <nav class="mop-redoc-bar">
+    <strong>MOP Client — ReDoc</strong>
+    <a id="link-gateway" href="?spec=gateway">Rastreio (POST /anonymize/data)</a>
+    <a id="link-funil" href="?spec=funil">Funil (POST /data-funil-consents)</a>
+  </nav>
+  <div id="redoc-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/redoc@2.5.0/bundles/redoc.standalone.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var specKey = params.get("spec") === "funil" ? "funil" : "gateway";
+      var base = window.location.pathname.replace(/\/?$/, "/");
+      var specs = {
+        gateway: base + "specs/gateway.yml",
+        funil: base + "specs/funil.yml"
+      };
+      document.getElementById("link-gateway").setAttribute(
+        "aria-current", specKey === "gateway" ? "page" : null);
+      document.getElementById("link-funil").setAttribute(
+        "aria-current", specKey === "funil" ? "page" : null);
+      document.title = specKey === "funil"
+        ? "MOP Client — Funil (ReDoc)"
+        : "MOP Client — Rastreio (ReDoc)";
+      Redoc.init(specs[specKey], {
+        hideHostname: false,
+        expandResponses: "200,201,202,400",
+        pathInMiddlePanel: true
+      }, document.getElementById("redoc-container"));
+    })();
+  </script>
+</body>
+</html>

@@ -1,14 +1,23 @@
 package br.com.opin.mopclient.gateway.interfaces.validation;
 
+import br.com.opin.mopclient.gateway.application.service.ConsentIdValidationService;
+import br.com.opin.mopclient.gateway.interfaces.dto.RequestHeadersDTO;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpMethod;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpType;
+import br.com.opin.mopclient.validator.application.service.OpenApiCurrentSpecRegistry;
+import br.com.opin.mopclient.validator.application.service.OpenInsurancePhase;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("HeaderValidator Tests")
@@ -20,14 +29,27 @@ class HeaderValidatorTest {
     private static final String HTTP_TYPE_RESPONSE = "Response";
     private static final String STATUS_CODE_OK = "200";
 
+    @Mock
+    private ConsentIdValidationService consentIdValidationService;
+
+    @Mock
+    private OpenApiCurrentSpecRegistry specRegistry;
+
     @InjectMocks
     private HeaderValidator headerValidator;
 
     private static final String VALID_CORRELATION_ID = "my-correlation-id-123";
     private static final String VALID_ORIGIN = "client";
     private static final String VALID_MOP_PATH = "/open-insurance/consents/v3/consents";
+    private static final String PHASE_1_PATH = "/open-insurance/channels/v1/branches";
     private static final String VALID_CONSENT_ID = "urn:opin:consent-abc";
     private static final String VALID_EVENT_TIMESTAMP = "2026-11-03T15h42:33";
+
+    @BeforeEach
+    void stubConsentIdNotRequiredByDefault() {
+        lenient().when(consentIdValidationService.isApplicable(any(RequestHeadersDTO.class))).thenReturn(false);
+        lenient().when(specRegistry.phaseForPath(any())).thenReturn(OpenInsurancePhase.FASE_1);
+    }
 
     private HeaderValidator.ValidationResult validate(
             String correlationId, String origin, String path, String operation,
@@ -304,49 +326,106 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Returns success when clientSSId and serverASId are null or blank (optional headers)")
-    void shouldReturnSuccessWhenPartyHeadersAreOptional() {
+    @DisplayName("Fase 1 — clientSSId and serverASId may be omitted")
+    void shouldReturnSuccessWhenPartyHeadersAreOptionalOnPhase1() {
         assertTrue(validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, null, SERVER_AS_ID).isValid());
         assertTrue(validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, null).isValid());
         assertTrue(validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, null, null).isValid());
         assertTrue(validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, "", "").isValid());
         assertTrue(validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/consents/v3/consents", "POST",
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, "   ", "  ").isValid());
     }
 
     @Test
-    @DisplayName("Returns error when consentId is missing or blank")
-    void shouldReturnErrorWhenConsentIdIsMissing() {
-        HeaderValidator.ValidationResult result = headerValidator.validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
-                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
-        assertFalse(result.isValid());
-        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
+    @DisplayName("Fase 2/3 — returns error when serverASId is missing")
+    void shouldReturnErrorWhenServerAsIdIsMissingOnPhase2() {
+        when(specRegistry.phaseForPath(any())).thenReturn(OpenInsurancePhase.FASE_2);
 
-        result = headerValidator.validate(
-                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
-                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "  ", VALID_EVENT_TIMESTAMP);
+        HeaderValidator.ValidationResult result = validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/insurance-auto/v2/insurance-auto", "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, null);
         assertFalse(result.isValid());
-        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
+        assertEquals("Header 'serverASId' is required for Fase 2/3 events and cannot be empty",
+                result.getErrorMessage());
     }
 
     @Test
-    @DisplayName("Returns error when consentId is not a URN")
+    @DisplayName("Fase 2/3 — returns error when clientSSId is missing")
+    void shouldReturnErrorWhenClientSsIdIsMissingOnPhase2() {
+        when(specRegistry.phaseForPath(any())).thenReturn(OpenInsurancePhase.FASE_2);
+
+        HeaderValidator.ValidationResult result = validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/insurance-auto/v2/insurance-auto", "GET",
+                HTTP_TYPE_REQUEST, null, null, SERVER_AS_ID);
+        assertFalse(result.isValid());
+        assertEquals("Header 'clientSSId' is required for Fase 2/3 events and cannot be empty",
+                result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Fase 2/3 — accepts Request when clientSSId and serverASId are present")
+    void shouldAcceptPartyHeadersOnPhase2Request() {
+        when(specRegistry.phaseForPath(any())).thenReturn(OpenInsurancePhase.FASE_2);
+
+        HeaderValidator.ValidationResult result = validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, "/open-insurance/insurance-auto/v2/insurance-auto", "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID);
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("Returns error when consent_id is missing on Fase 2/3 Response 2xx")
+    void shouldReturnErrorWhenConsentIdIsMissingOnApplicableResponse() {
+        when(consentIdValidationService.isApplicable(any(RequestHeadersDTO.class))).thenReturn(true);
+
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_RESPONSE, STATUS_CODE_OK, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
+        assertFalse(result.isValid());
+        assertEquals("Header 'consent_id' is required and cannot be empty", result.getErrorMessage());
+
+        result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_RESPONSE, STATUS_CODE_OK, CLIENT_SS_ID, SERVER_AS_ID, "  ", VALID_EVENT_TIMESTAMP);
+        assertFalse(result.isValid());
+        assertEquals("Header 'consent_id' is required and cannot be empty", result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Allows omitting consent_id on Request (e.g. POST consents before the URN exists)")
+    void shouldAcceptMissingConsentIdOnRequest() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("Allows omitting consent_id on Fase 2/3 Response outside 2xx")
+    void shouldAcceptMissingConsentIdOnErrorResponse() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
+                HTTP_TYPE_RESPONSE, "422", CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("Returns error when consent_id is not a URN")
     void shouldReturnErrorWhenConsentIdIsNotUrn() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
                 HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "C1DD93123", VALID_EVENT_TIMESTAMP);
         assertFalse(result.isValid());
-        assertTrue(result.getErrorMessage().contains("Header 'consentId' must be a URN"));
+        assertTrue(result.getErrorMessage().contains("Header 'consent_id' must be a URN"));
         assertTrue(result.getErrorMessage().contains("C1DD93123"));
     }
 
@@ -369,5 +448,70 @@ class HeaderValidatorTest {
         assertFalse(result.isValid());
         assertTrue(result.getErrorMessage().contains("Header 'eventTimestamp' must match"));
         assertTrue(result.getErrorMessage().contains("2026-11-03T15:42:33"));
+    }
+
+    @Test
+    @DisplayName("Fase 1 — consent_id may be omitted")
+    void shouldAcceptMissingConsentIdOnPhase1() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
+
+        assertTrue(result.isValid());
+        assertNull(result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Fase 1 — blank consent_id is accepted")
+    void shouldAcceptBlankConsentIdOnPhase1() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_RESPONSE, STATUS_CODE_OK, CLIENT_SS_ID, SERVER_AS_ID, "  ", VALID_EVENT_TIMESTAMP);
+
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("Fase 1 — eventTimestamp remains required")
+    void shouldRejectMissingEventTimestampOnPhase1() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, null, null);
+
+        assertFalse(result.isValid());
+        assertEquals("Header 'eventTimestamp' is required and cannot be empty", result.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Fase 1 — present consent_id must still be a URN")
+    void shouldRejectInvalidConsentIdOnPhase1WhenPresent() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "not-a-urn", VALID_EVENT_TIMESTAMP);
+
+        assertFalse(result.isValid());
+        assertTrue(result.getErrorMessage().contains("Header 'consent_id' must be a URN"));
+    }
+
+    @Test
+    @DisplayName("Fase 1 — present eventTimestamp must still match YYYY-MM-DDTHHhmm:ss")
+    void shouldRejectInvalidEventTimestampOnPhase1WhenPresent() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, VALID_CONSENT_ID, "2026-11-03T15:42:33");
+
+        assertFalse(result.isValid());
+        assertTrue(result.getErrorMessage().contains("Header 'eventTimestamp' must match"));
+    }
+
+    @Test
+    @DisplayName("Fase 1 — valid consent_id and eventTimestamp are accepted when sent")
+    void shouldAcceptValidOptionalHeadersOnPhase1() {
+        HeaderValidator.ValidationResult result = headerValidator.validate(
+                VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
+                HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID,
+                VALID_CONSENT_ID, VALID_EVENT_TIMESTAMP);
+
+        assertTrue(result.isValid());
     }
 }

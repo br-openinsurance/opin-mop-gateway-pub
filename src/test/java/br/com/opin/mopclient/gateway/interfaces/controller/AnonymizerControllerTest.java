@@ -148,7 +148,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertNotNull(response);
             assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -181,7 +181,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     "", CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
@@ -204,7 +204,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     null, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             verify(orchestratorService).processRequest(eq("{}"), eq("{}"), any());
@@ -229,7 +229,7 @@ class AnonymizerControllerTest {
 
             controller.receivedRequest(
                     VALID_JSON, correlationIdValue, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertNotNull(captor.getValue().getCorrelationId());
             assertEquals(correlationIdValue, captor.getValue().getCorrelationId());
@@ -265,7 +265,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.ACCEPTED, response.getStatusCode());
             assertNotNull(response.getBody());
@@ -306,7 +306,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     "[{\"a\":1}]", CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
@@ -328,7 +328,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, "", PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
@@ -349,7 +349,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, "INVALID_ORIGIN", PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
@@ -371,7 +371,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, ORIGIN, PATH, "INVALID_METHOD", HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
@@ -401,7 +401,7 @@ class AnonymizerControllerTest {
 
             ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
                     VALID_JSON, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
-                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, null, headers);
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
 
             assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
             ApiResponseDTO body = response.getBody();
