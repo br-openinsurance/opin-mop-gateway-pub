@@ -8,9 +8,17 @@ FROM eclipse-temurin:17.0.21_9-jre-alpine-3.24 AS temurin
 FROM alpine:3.24
 
 # Dependências de runtime do Temurin (HTTPS, timezone, locale) — não vêm só com COPY do JRE.
+# Wiz (2026-12) na imagem 2.0.0: HIGH em libcrypto3/libssl3 3.5.9-r1 e busybox 1.37.0-r31.
+# O rebuild só passa se o índice Alpine 3.24 já tiver os pacotes corrigidos.
 RUN apk update && \
     apk upgrade --no-cache --available && \
-    apk add --no-cache ca-certificates tzdata musl-locales musl-locales-lang bind-tools && \
+    apk add --no-cache \
+        ca-certificates tzdata musl-locales musl-locales-lang bind-tools \
+        'libcrypto3>=3.5.9-r2' \
+        'libssl3>=3.5.9-r2' \
+        'busybox>=1.37.0-r32' \
+        'busybox-binsh>=1.37.0-r32' \
+        'ssl_client>=1.37.0-r32' && \
     rm -rf /var/cache/apk/*
 
 ENV JAVA_HOME=/opt/java/openjdk

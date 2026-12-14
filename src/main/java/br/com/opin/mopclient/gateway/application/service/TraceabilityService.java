@@ -48,7 +48,7 @@ public class TraceabilityService {
     }
 
     /**
-     * Timestamp UTC do envio de rastreio: {@code yyyy-MM-dd'T'HH:mm:ss'Z'} (sem fração).
+     * Timestamp UTC do envio de rastreio: {@code yyyy-MM-dd'T'HH:mm:ss.SSS'Z'}.
      */
     public String generateTimestamp() {
         return IsoUtcTimestamp.now();

@@ -6,11 +6,11 @@ import br.com.opin.mopclient.gateway.interfaces.dto.RequestSummaryDTO;
 import br.com.opin.mopclient.gateway.interfaces.dto.ResponseContextDTO;
 import br.com.opin.mopclient.gateway.interfaces.dto.ServerResponseDTO;
 import br.com.opin.mopclient.gateway.interfaces.dto.ValidationsSummaryDTO;
+import br.com.opin.mopclient.shared.util.IsoUtcTimestamp;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -134,9 +134,27 @@ public class ResponseBuilder {
         ApiResponseDTO response = ApiResponseDTO.builder()
                 .error(error)
                 .details(details)
-                .timestamp(Instant.now().toString())
+                .timestamp(IsoUtcTimestamp.now())
                 .build();
 
         return ResponseEntity.status(status.value()).body(response);
+    }
+
+    /**
+     * HTTP 400 for an event rejected before delivery. Status {@code DISCARDED}: nothing is queued.
+     */
+    public ResponseEntity<ApiResponseDTO> buildDiscardedResponse(String details, Validation finding) {
+        List<Validation> pending = finding != null ? List.of(finding) : List.of();
+        ApiResponseDTO response = ApiResponseDTO.builder()
+                .error("Invalid header")
+                .details(details)
+                .timestamp(IsoUtcTimestamp.now())
+                .validations(ValidationsSummaryDTO.builder()
+                        .status("DISCARDED")
+                        .total(pending.size())
+                        .pending(pending)
+                        .build())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }

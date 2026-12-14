@@ -33,6 +33,19 @@ class OpenApiCurrentSpecRegistryTest {
     }
 
     @Test
+    @DisplayName("contract endpoint keeps path parameters as placeholders")
+    void contractEndpointReplacesConcreteIds() {
+        assertEquals(
+                "/open-insurance/consents/v2/consents/{consentId}",
+                registry.contractEndpoint(
+                        "/open-insurance/consents/v2/consents/urn:seguradora:ABC123").orElseThrow());
+        assertEquals(
+                "/open-insurance/channels/v1/referenced-network/{countrySubDivision}/{serviceType}",
+                registry.contractEndpoint(
+                        "/open-insurance/channels/v1/referenced-network/country_12345/service_123").orElseThrow());
+    }
+
+    @Test
     @DisplayName("loads modular specs from swagger/v2")
     void loadsModularSpecs() {
         assertTrue(registry.loadedSpecFileCount() > 0, "expected spec files loaded from swagger/v2/");

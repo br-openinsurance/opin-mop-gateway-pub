@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -53,6 +54,16 @@ public class OpenApiCurrentSpecRegistry {
     private OpenApiSpecPathIndex v2PathIndex;
     private OpenApiSpecPathIndex v1PathIndex;
     private volatile boolean pathIndexBuilt;
+
+    /**
+     * OpenAPI contract path for a concrete MOP path.
+     * {@code /open-insurance/consents/v2/consents/urn:seguradora:ABC123}
+     * becomes {@code /open-insurance/consents/v2/consents/{consentId}}.
+     */
+    public Optional<String> contractEndpoint(String mopPath) {
+        return resolve(mopPath).map(resolution ->
+                OpenApiPathMatcher.buildMopPath(resolution.basePath(), resolution.pathTemplate(), Map.of()));
+    }
 
     /**
      * Resolves a full MOP path to the best matching spec and relative operation path.

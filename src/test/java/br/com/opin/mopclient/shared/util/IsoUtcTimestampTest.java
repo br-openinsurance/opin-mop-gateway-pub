@@ -12,23 +12,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class IsoUtcTimestampTest {
 
     @Test
-    @DisplayName("formats without fraction of second and with Z")
-    void formatsWithoutFraction() {
+    @DisplayName("formats UTC with millisecond precision")
+    void formatsWithMillis() {
         Instant instant = Instant.parse("2026-10-15T17:44:33.014304846Z");
-        assertEquals("2026-10-15T17:44:33Z", IsoUtcTimestamp.format(instant));
+        assertEquals("2026-10-15T17:44:33.014Z", IsoUtcTimestamp.format(instant));
     }
 
     @Test
-    @DisplayName("now matches yyyy-MM-dd'T'HH:mm:ss'Z'")
+    @DisplayName("now matches yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     void nowMatchesContract() {
         assertTrue(IsoUtcTimestamp.now().matches(IsoUtcTimestamp.REGEX));
     }
 
     @Test
-    @DisplayName("strips nanos from Instant.toString values")
+    @DisplayName("keeps three millisecond digits and drops nanos")
     void normalizesNanos() {
         assertEquals(
-                "2026-10-15T17:44:33Z",
+                "2026-10-15T17:44:33.014Z",
                 IsoUtcTimestamp.normalizeOrNow("2026-10-15T17:44:33.014304846Z"));
+    }
+
+    @Test
+    @DisplayName("adds .000 when the source has no fraction")
+    void addsMillisWhenAbsent() {
+        assertEquals(
+                "2026-09-24T21:26:35.000Z",
+                IsoUtcTimestamp.normalizeOrNow("2026-09-24T21:26:35Z"));
     }
 }

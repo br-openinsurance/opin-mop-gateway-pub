@@ -43,7 +43,7 @@ class HeaderValidatorTest {
     private static final String VALID_MOP_PATH = "/open-insurance/consents/v3/consents";
     private static final String PHASE_1_PATH = "/open-insurance/channels/v1/branches";
     private static final String VALID_CONSENT_ID = "urn:opin:consent-abc";
-    private static final String VALID_EVENT_TIMESTAMP = "2026-11-03T15h42:33";
+    private static final String VALID_EVENT_TIMESTAMP = "2026-11-03T15:42:33Z";
 
     @BeforeEach
     void stubConsentIdNotRequiredByDefault() {
@@ -383,7 +383,7 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Returns error when consent_id is missing on Fase 2/3 Response 2xx")
+    @DisplayName("Returns error when consentId is missing on Fase 2/3 Response 2xx")
     void shouldReturnErrorWhenConsentIdIsMissingOnApplicableResponse() {
         when(consentIdValidationService.isApplicable(any(RequestHeadersDTO.class))).thenReturn(true);
 
@@ -391,17 +391,17 @@ class HeaderValidatorTest {
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
                 HTTP_TYPE_RESPONSE, STATUS_CODE_OK, CLIENT_SS_ID, SERVER_AS_ID, null, VALID_EVENT_TIMESTAMP);
         assertFalse(result.isValid());
-        assertEquals("Header 'consent_id' is required and cannot be empty", result.getErrorMessage());
+        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
 
         result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
                 HTTP_TYPE_RESPONSE, STATUS_CODE_OK, CLIENT_SS_ID, SERVER_AS_ID, "  ", VALID_EVENT_TIMESTAMP);
         assertFalse(result.isValid());
-        assertEquals("Header 'consent_id' is required and cannot be empty", result.getErrorMessage());
+        assertEquals("Header 'consentId' is required and cannot be empty", result.getErrorMessage());
     }
 
     @Test
-    @DisplayName("Allows omitting consent_id on Request (e.g. POST consents before the URN exists)")
+    @DisplayName("Allows omitting consentId on Request (e.g. POST consents before the URN exists)")
     void shouldAcceptMissingConsentIdOnRequest() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
@@ -410,7 +410,7 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Allows omitting consent_id on Fase 2/3 Response outside 2xx")
+    @DisplayName("Allows omitting consentId on Fase 2/3 Response outside 2xx")
     void shouldAcceptMissingConsentIdOnErrorResponse() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
@@ -419,13 +419,13 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Returns error when consent_id is not a URN")
+    @DisplayName("Returns error when consentId is not a URN")
     void shouldReturnErrorWhenConsentIdIsNotUrn() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, VALID_MOP_PATH, "POST",
                 HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "C1DD93123", VALID_EVENT_TIMESTAMP);
         assertFalse(result.isValid());
-        assertTrue(result.getErrorMessage().contains("Header 'consent_id' must be a URN"));
+        assertTrue(result.getErrorMessage().contains("Header 'consentId' must be a URN"));
         assertTrue(result.getErrorMessage().contains("C1DD93123"));
     }
 
@@ -451,7 +451,7 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Fase 1 — consent_id may be omitted")
+    @DisplayName("Fase 1 — consentId may be omitted")
     void shouldAcceptMissingConsentIdOnPhase1() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
@@ -462,7 +462,7 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Fase 1 — blank consent_id is accepted")
+    @DisplayName("Fase 1 — blank consentId is accepted")
     void shouldAcceptBlankConsentIdOnPhase1() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
@@ -483,18 +483,18 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Fase 1 — present consent_id must still be a URN")
+    @DisplayName("Fase 1 — present consentId must still be a URN")
     void shouldRejectInvalidConsentIdOnPhase1WhenPresent() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
                 HTTP_TYPE_REQUEST, null, CLIENT_SS_ID, SERVER_AS_ID, "not-a-urn", VALID_EVENT_TIMESTAMP);
 
         assertFalse(result.isValid());
-        assertTrue(result.getErrorMessage().contains("Header 'consent_id' must be a URN"));
+        assertTrue(result.getErrorMessage().contains("Header 'consentId' must be a URN"));
     }
 
     @Test
-    @DisplayName("Fase 1 — present eventTimestamp must still match YYYY-MM-DDTHHhmm:ss")
+    @DisplayName("Fase 1 — present eventTimestamp must still be ISO 8601 / RFC 3339")
     void shouldRejectInvalidEventTimestampOnPhase1WhenPresent() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
@@ -505,7 +505,7 @@ class HeaderValidatorTest {
     }
 
     @Test
-    @DisplayName("Fase 1 — valid consent_id and eventTimestamp are accepted when sent")
+    @DisplayName("Fase 1 — valid consentId and eventTimestamp are accepted when sent")
     void shouldAcceptValidOptionalHeadersOnPhase1() {
         HeaderValidator.ValidationResult result = headerValidator.validate(
                 VALID_CORRELATION_ID, VALID_ORIGIN, PHASE_1_PATH, "GET",
@@ -513,5 +513,50 @@ class HeaderValidatorTest {
                 VALID_CONSENT_ID, VALID_EVENT_TIMESTAMP);
 
         assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("endpointUriPrefix absent is valid")
+    void shouldAcceptMissingEndpointUriPrefix() {
+        HeaderValidator.ValidationResult result = headerValidator.validateEndpointUriPrefix(null);
+        assertTrue(result.isValid());
+        assertFalse(result.isDiscarded());
+    }
+
+    @Test
+    @DisplayName("endpointUriPrefix valid URI is accepted")
+    void shouldAcceptValidEndpointUriPrefix() {
+        HeaderValidator.ValidationResult result =
+                headerValidator.validateEndpointUriPrefix("https://api.organizacao.com.br");
+        assertTrue(result.isValid());
+    }
+
+    @Test
+    @DisplayName("endpointUriPrefix invalid value is discarded")
+    void shouldDiscardInvalidEndpointUriPrefix() {
+        HeaderValidator.ValidationResult result = headerValidator.validateEndpointUriPrefix("nao-e-uri");
+        assertFalse(result.isValid());
+        assertTrue(result.isDiscarded());
+        assertEquals("endpointUriPrefix", result.getFinding().getAttribute());
+        assertEquals("INVALID_ENDPOINT_URI_PREFIX", result.getFinding().getCode());
+    }
+
+    @Test
+    @DisplayName("x-fapi-interaction-id present is valid")
+    void shouldAcceptFapiInteractionId() {
+        assertTrue(headerValidator.validateFapiInteractionId("550e8400-e29b-41d4-a716-446655440000").isValid());
+    }
+
+    @Test
+    @DisplayName("x-fapi-interaction-id missing or blank returns error on every phase")
+    void shouldRejectMissingFapiInteractionId() {
+        for (String value : new String[] {null, "", "   "}) {
+            HeaderValidator.ValidationResult result = headerValidator.validateFapiInteractionId(value);
+            assertFalse(result.isValid());
+            assertFalse(result.isDiscarded());
+            assertEquals(
+                    "Header 'x-fapi-interaction-id' is required and cannot be empty",
+                    result.getErrorMessage());
+        }
     }
 }

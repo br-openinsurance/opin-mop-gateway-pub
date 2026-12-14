@@ -16,9 +16,10 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Business rules for header {@code consent_id} on transactional MOP events (RN01–RN04).
+ * Business rules for header {@code consentId} on transactional MOP events (RN01–RN04).
  * <p>
- * Mandatory only for phase 2/3 Response events with HTTP status 200–299, excluding webhook exceptions.
+ * Mandatory only for phase 2/3 Response events with HTTP status 200–299, excluding the
+ * dynamic-fields API and the webhook exceptions.
  * Missing values do not abort the request; they are recorded as validations (inconsistencies).
  */
 @Service
@@ -27,7 +28,7 @@ public class ConsentIdValidationService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ConsentIdValidationService.class);
 
     public static final String CODE_MISSING_CONSENT_ID = "MISSING_CONSENT_ID";
-    public static final String ATTRIBUTE_CONSENT_ID = "consent_id";
+    public static final String ATTRIBUTE_CONSENT_ID = "consentId";
     public static final String SEVERITY_ERROR = "ERROR";
 
     /**
@@ -73,7 +74,7 @@ public class ConsentIdValidationService {
                 .severity(SEVERITY_ERROR)
                 .attribute(ATTRIBUTE_CONSENT_ID)
                 .violation(
-                        "The field consent_id is required for phase 2/3 Response events with statusCode 200-299 "
+                        "The field consentId is required for phase 2/3 Response events with statusCode 200-299 "
                                 + "(except webhook exceptions). Participant=" + participant
                                 + ", correlationId=" + (correlationId != null ? correlationId : "")
                                 + ", path=" + (path != null ? path : ""))
@@ -95,7 +96,7 @@ public class ConsentIdValidationService {
         if (mopPath == null || mopPath.isBlank() || !mopPath.startsWith(OpenApiPathMatcher.OPEN_INSURANCE_PREFIX)) {
             return false;
         }
-        if (isWebhookException(mopPath)) {
+        if (isWebhookException(mopPath) || isDynamicFieldsApi(mopPath)) {
             return false;
         }
         OpenInsurancePhase phase = specRegistry.phaseForPath(mopPath);
@@ -114,6 +115,16 @@ public class ConsentIdValidationService {
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    /**
+     * API Dynamic Fields ({@code /open-insurance/dynamic-fields/vN/...}) has no consent.
+     * Response 2xx does not require header {@code consentId}.
+     */
+    static boolean isDynamicFieldsApi(String normalizedMopPath) {
+        return normalizedMopPath != null
+                && normalizedMopPath.regionMatches(true, 0, "/open-insurance/dynamic-fields/", 0,
+                "/open-insurance/dynamic-fields/".length());
     }
 
     /**

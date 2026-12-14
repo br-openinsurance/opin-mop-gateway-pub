@@ -3,10 +3,10 @@
 Visão técnica do **MOP Client** no estado atual do repositório: uma aplicação Spring Boot que expõe HTTP, executa o pipeline interno de processamento e chama o **servidor MOP**; em falhas transitórias, usa **RabbitMQ** apenas como **fila de retry** e **Resilience4j** para circuitos nos clientes HTTP downstream.
 
 > [!NOTE]
-> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v2.0.0`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v2.1.0`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.1.0
 > ```
 
 ## Índice
@@ -78,12 +78,14 @@ Documentação dedicada: [docs/REPROCESSAMENTO.md](docs/REPROCESSAMENTO.md).
 ## API HTTP
 
 - URL típica: `http(s)://{host}:{port}{server.servlet.context-path}/data` (padrão `…/v1/anonymize/data`).
-- Headers obrigatórios: `X-Correlation-Id`, `origin` (`client`/`server`), `path`, `operation`, `httpType`, `eventTimestamp` (`YYYY-MM-DDTHHhmm:ss`). Nas Fases 2 e 3 também `clientSSId` e `serverASId`. `consent_id` é obrigatório só em Response 2xx das Fases 2 e 3.
+- Headers obrigatórios: `X-Correlation-Id`, `origin` (`client`/`server`), `path`, `operation`, `httpType`, `eventTimestamp` (`ISO 8601 / RFC 3339`), `x-fapi-interaction-id` (Fases 1, 2 e 3). Nas Fases 2 e 3 também `clientSSId` e `serverASId`. `consentId` é obrigatório só em Response 2xx das Fases 2 e 3.
 - Header condicional: `statusCode` — opcional com `httpType=Request`; **obrigatório** com `httpType=Response` (100–599).
-- Header **`consent_id`:** obrigatório em **Response 200–299** das Fases 2 e 3 (exceto webhooks). **Opcional** na Fase 1, em Request e em 4xx/5xx. URN RFC8141 (ex. `urn:prudential:C1DD93123`, max. 256). Quando obrigatório, ausência → **HTTP 400**; se enviado, formato inválido → **HTTP 400**. No funil o campo JSON continua `consentId`.
-- Header **`eventTimestamp`:** obrigatório em todo `POST …/anonymize/data`. Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e enviado à PCM sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**.
+- Header **`consentId`:** obrigatório em **Response 200–299** das Fases 2 e 3 (exceto a API `/open-insurance/dynamic-fields/` e os webhooks `products-services` / `dynamic-fields`). **Opcional** na Fase 1, em Request e em 4xx/5xx. URN RFC8141 (ex. `urn:prudential:C1DD93123`, max. 256). Quando obrigatório, ausência → **HTTP 400**; se enviado, formato inválido → **HTTP 400**. O nome é **`consentId`**, sem underscore: **`consent_id` não é aceito** (proxies descartam o `_` e o gateway responde 400 como se o header estivesse vazio). Header só do rastreio (`POST /data`).
+- Header **`eventTimestamp`:** obrigatório em todo `POST …/anonymize/data`. Formato `ISO 8601 / RFC 3339` (ex.: `2026-11-03T15:42:33Z`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e enviado à PCM sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**.
 - Headers **`clientSSId`** e **`serverASId`:** obrigatórios em todo evento das **Fases 2 e 3** (incluindo Request de `insurance-auto`). Sem `serverASId` o MOP Server rejeita `trace.serverASId`. **Opcionais** na Fase 1. Ausência quando obrigatório → **HTTP 400**.
+- Header **`x-fapi-interaction-id`:** obrigatório em todo evento das Fases 1, 2 e 3 (Request e Response). Ausência ou valor vazio → **HTTP 400**. Nome com hífen (`fapi_interaction_id` com underscore é descartado por proxies).
 - Opcionais: `traceOrigin`, `X-Mop-Reportid`.
+- **`request.url` no payload enviado ao MOP:** endpoint do contrato OpenAPI, com o nome dos parâmetros (ex.: `path` `/open-insurance/consents/v2/consents/urn:seguradora:ABC123` → `request.url` `/open-insurance/consents/v2/consents/{consentId}`). `trace.path` mantém o valor concreto. Ver [`docs/PATH_MOP_HEADER.md`](docs/PATH_MOP_HEADER.md).
 - **`path`:** enviar o path **concreto** da transação (path MOP completo, começando com `/open-insurance/`; com URN/ID reais); não usar `{consentId}` nem só `/consents`. Ver [`docs/PATH_MOP_HEADER.md`](docs/PATH_MOP_HEADER.md).
 - **`origin` + `httpType` + `statusCode`:** quatro combinações. Mesmo `X-Correlation-Id`, `path` e `operation`. Schema segue só o `httpType`.
 
@@ -117,10 +119,10 @@ Implantação em **Kubernetes** via **Helm Chart** (GHCR: `ghcr.io/br-openinsura
 - Guia oficial: [INSTALA_MOP_CLIENT.md](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/feat/mop-client-install/docs/INSTALA_MOP_CLIENT.md) no repositório `opin-mop-gateway-pub` (branch `feat/mop-client-install`).
 - Índice local: [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
-Imagem Docker de **produção** (GHCR, release **2.0.0**, branch `main`):
+Imagem Docker de **produção** (GHCR, release **2.1.0**, branch `main`):
 
 ```bash
-docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.1.0
 ```
 
 > Homologação/sandbox: tag `develop` — ver secção [Desenvolvimento](#desenvolvimento).
@@ -202,7 +204,7 @@ Somente vulnerabilidades classificadas como **Critical**, **High** ou **Medium**
 
 Detalhes: [`docs/vulnerabilities/README.md`](docs/vulnerabilities/README.md#escopo-de-remediação-severidade) · achados Alpine: [`docs/vulnerabilities/ALPINE-2026.md`](docs/vulnerabilities/ALPINE-2026.md).
 
-> **JDK (2026-11):** [CVE-2026-94103](docs/vulnerabilities/CVE-2026-94103.md) em Java **17.0.20** — corrigido na **1.0.9** / vigente na **2.0.0** com Temurin **17.0.21+9**.
+> **JDK (2026-11):** [CVE-2026-94103](docs/vulnerabilities/CVE-2026-94103.md) em Java **17.0.20** — corrigido na **1.0.9** / vigente na **2.1.0** com Temurin **17.0.21+9**.
 >
 > **Último scan Trivy (2026-10-07):** Alpine **0**; JAR **1** = [CVE-2026-47884](docs/vulnerabilities/CVE-2026-47884.md) (`XsltView` + `/**` com view; **não explorável** neste REST). VEX: [`docs/vulnerabilities/vex-CVE-2026-47884.json`](docs/vulnerabilities/vex-CVE-2026-47884.json). Evidência: [`docs/vulnerabilities/image-20261007-000000.png`](docs/vulnerabilities/image-20261007-000000.png).
 >
@@ -231,4 +233,4 @@ Detalhes: [`docs/vulnerabilities/README.md`](docs/vulnerabilities/README.md#esco
 - [docs/vulnerabilities/ALPINE-2026.md](docs/vulnerabilities/ALPINE-2026.md) — CVEs Critical/High na imagem Alpine
 - [Open Insurance Brasil](https://www.gov.br/susep/pt-br/assuntos/open-insurance)
 
-**Última revisão:** **2.0.0** (2026-11-27) — `consent_id` / `eventTimestamp` por fase, ReDoc em `GET /v1/docs`.
+**Última revisão:** **2.1.0** (2026-12-08) — header `consentId`, Alpine 3.24 (Wiz), `x-fapi-interaction-id`.

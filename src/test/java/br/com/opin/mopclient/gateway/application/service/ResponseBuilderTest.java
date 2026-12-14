@@ -83,6 +83,8 @@ class ResponseBuilderTest {
         assertNotNull(response.getBody());
         assertEquals("Invalid header", response.getBody().getError());
         assertEquals("Header 'origin' must be either 'client' or 'server'", response.getBody().getDetails());
+        org.junit.jupiter.api.Assertions.assertTrue(
+                response.getBody().getTimestamp().matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"));
         org.junit.jupiter.api.Assertions.assertNull(response.getBody().getMessage());
         org.junit.jupiter.api.Assertions.assertNull(response.getBody().getContext());
     }

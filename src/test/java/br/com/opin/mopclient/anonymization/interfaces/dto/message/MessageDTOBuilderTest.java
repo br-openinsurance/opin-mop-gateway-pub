@@ -13,7 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("MessageDTOBuilder Tests")
@@ -21,7 +23,7 @@ class MessageDTOBuilderTest {
 
     private static final String CORRELATION_ID = "corr-123";
     private static final String TRACE_ORIGIN = "CLIENT";
-    private static final String METADATA_VERSION = "2.0.0";
+    private static final String METADATA_VERSION = "2.1.0";
     private static final String METADATA_ENVIRONMENT = "sandbox";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
@@ -56,15 +58,16 @@ class MessageDTOBuilderTest {
     }
 
     @Test
-    @DisplayName("Uses empty traceOrigin in TraceDTO when header is absent")
-    void shouldUseEmptyTraceOriginWhenAbsent() {
+    @DisplayName("Omits trace fields that are absent or blank")
+    void shouldOmitAbsentTraceFields() throws Exception {
         RequestHeadersDTO headers = RequestHeadersDTO.builder()
                 .correlationId(CORRELATION_ID)
                 .origin("client")
-                .path("/path")
-                .operation("POST")
-                .clientSSId("RECEIVER")
-                .serverASId("TRANSMITTER")
+                .path("/open-insurance/channels/v3/branches")
+                .operation("GET")
+                .clientSSId(" ")
+                .serverASId("")
+                .consentId(null)
                 .build();
 
         MessageDTO message = MessageDTOBuilder.buildFromHeaders(
@@ -79,7 +82,20 @@ class MessageDTOBuilderTest {
                 METADATA_VERSION,
                 METADATA_ENVIRONMENT);
 
-        assertEquals("", message.getTrace().getTraceOrigin());
+        assertNull(message.getTrace().getTraceOrigin());
+        assertNull(message.getTrace().getClientSSId());
+        assertNull(message.getTrace().getServerASId());
+        assertNull(message.getTrace().getConsentId());
+        assertNull(message.getTrace().getStatusCode());
+
+        String json = OBJECT_MAPPER.writeValueAsString(message);
+        assertFalse(json.contains("\"traceOrigin\""));
+        assertFalse(json.contains("\"clientSSId\""));
+        assertFalse(json.contains("\"serverASId\""));
+        assertFalse(json.contains("\"consentId\""));
+        assertFalse(json.contains("\"statusCode\""));
+        assertTrue(json.contains("\"correlationId\""));
+        assertTrue(json.contains("\"origin\""));
     }
 
     @Test
@@ -232,7 +248,7 @@ class MessageDTOBuilderTest {
     }
 
     @Test
-    @DisplayName("Writes metadata.timestamp as yyyy-MM-dd'T'HH:mm:ss'Z' without fraction")
+    @DisplayName("Writes metadata.timestamp as yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     void shouldWriteMetadataTimestampWithoutFraction() {
         RequestHeadersDTO headers = RequestHeadersDTO.builder()
                 .correlationId(CORRELATION_ID)
@@ -254,13 +270,13 @@ class MessageDTOBuilderTest {
                 METADATA_VERSION,
                 METADATA_ENVIRONMENT);
 
-        assertEquals("2026-10-15T17:44:33Z", message.getMetadata().getTimestamp());
+        assertEquals("2026-10-15T17:44:33.014Z", message.getMetadata().getTimestamp());
     }
 
     @Test
     @DisplayName("CA15/CA17 — copies eventTimestamp into trace without replacing metadata.timestamp")
     void shouldPreserveEventTimestampOnTrace() {
-        String eventTimestamp = "2026-11-03T15h42:33";
+        String eventTimestamp = "2026-11-03T15:42:33Z";
         RequestHeadersDTO headers = RequestHeadersDTO.builder()
                 .correlationId(CORRELATION_ID)
                 .origin("client")
@@ -283,6 +299,6 @@ class MessageDTOBuilderTest {
                 METADATA_ENVIRONMENT);
 
         assertEquals(eventTimestamp, message.getTrace().getEventTimestamp());
-        assertEquals("2026-11-03T18:00:00Z", message.getMetadata().getTimestamp());
+        assertEquals("2026-11-03T18:00:00.000Z", message.getMetadata().getTimestamp());
     }
 }

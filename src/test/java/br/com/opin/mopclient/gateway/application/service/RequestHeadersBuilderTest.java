@@ -89,7 +89,7 @@ class RequestHeadersBuilderTest {
     }
 
     @Test
-    @DisplayName("Resolves consent_id from explicit parameter")
+    @DisplayName("Resolves consentId from explicit parameter")
     void shouldResolveConsentIdFromParameter() {
         stubTraceabilityAndPath();
 
@@ -112,7 +112,7 @@ class RequestHeadersBuilderTest {
     }
 
     @Test
-    @DisplayName("Resolves consent_id from headers map into request.header")
+    @DisplayName("Resolves consentId from headers map into request.header")
     void shouldResolveConsentIdFromHeadersMap() {
         stubTraceabilityAndPath();
 
@@ -132,12 +132,12 @@ class RequestHeadersBuilderTest {
 
         assertEquals("urn:opin:consent-snake", dto.getConsentId());
         assertEquals("urn:opin:consent-snake", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
-        assertNull(dto.getHeaders().get("consentId"));
+        assertNull(dto.getHeaders().get("consent_id"));
     }
 
     @Test
-    @DisplayName("Drops camelCase consentId from request.header, keeping only consent_id")
-    void shouldDropCamelCaseConsentIdFromHeadersMap() {
+    @DisplayName("Drops underscore consent_id from request.header, keeping only consentId")
+    void shouldDropUnderscoreConsentIdFromHeadersMap() {
         stubTraceabilityAndPath();
 
         RequestHeadersDTO dto = headersBuilder.build(
@@ -148,15 +148,15 @@ class RequestHeadersBuilderTest {
                 "Response",
                 "200",
                 null,
-                new HashMap<>(Map.of("consentId", "urn:opin:consent-camel")),
+                new HashMap<>(Map.of("consent_id", "urn:opin:consent-snake")),
                 null,
                 null,
                 "urn:opin:consent-canonical",
                 null);
 
         assertEquals("urn:opin:consent-canonical", dto.getConsentId());
-        assertEquals("urn:opin:consent-canonical", dto.getHeaders().get(HttpHeaderConstants.CONSENT_ID));
-        assertNull(dto.getHeaders().get("consentId"));
+        assertEquals("urn:opin:consent-canonical", dto.getHeaders().get("consentId"));
+        assertNull(dto.getHeaders().get("consent_id"));
     }
 
     @Test
@@ -176,10 +176,10 @@ class RequestHeadersBuilderTest {
                 null,
                 null,
                 null,
-                "2026-11-03T15h42:33");
+                "2026-11-03T15:42:33Z");
 
-        assertEquals("2026-11-03T15h42:33", dto.getEventTimestamp());
-        assertEquals("2026-11-03T15h42:33", dto.getHeaders().get(HttpHeaderConstants.EVENT_TIMESTAMP));
+        assertEquals("2026-11-03T15:42:33Z", dto.getEventTimestamp());
+        assertEquals("2026-11-03T15:42:33Z", dto.getHeaders().get(HttpHeaderConstants.EVENT_TIMESTAMP));
         assertEquals("2026-06-28T12:00:00Z", dto.getTimestamp());
     }
 

@@ -17,6 +17,7 @@ import br.com.opin.mopclient.retry.application.ClientRetryEnqueueService;
 import br.com.opin.mopclient.retry.domain.ClientRetryFailureStage;
 import br.com.opin.mopclient.retry.exception.ClientRetryEnqueuedException;
 import br.com.opin.mopclient.security.SigningProperties;
+import br.com.opin.mopclient.validator.application.service.OpenApiCurrentSpecRegistry;
 import br.com.opin.mopclient.validator.application.service.OpenApiValidationService;
 import br.com.opin.mopclient.validator.interfaces.dto.ValidationResponseDTO;
 import br.com.opin.mopclient.validator.interfaces.dto.ValidationViolationDTO;
@@ -49,6 +50,7 @@ public class ProcessingOrchestratorService {
     private static final Logger logger = LoggerFactory.getLogger(ProcessingOrchestratorService.class);
 
     private final OpenApiValidationService validationService;
+    private final OpenApiCurrentSpecRegistry specRegistry;
     private final ConsentIdValidationService consentIdValidationService;
     private final EventTimestampValidationService eventTimestampValidationService;
     private final AnonymizeDataUseCase anonymizeDataUseCase;
@@ -61,6 +63,7 @@ public class ProcessingOrchestratorService {
 
     public ProcessingOrchestratorService(
             OpenApiValidationService validationService,
+            OpenApiCurrentSpecRegistry specRegistry,
             ConsentIdValidationService consentIdValidationService,
             EventTimestampValidationService eventTimestampValidationService,
             AnonymizeDataUseCase anonymizeDataUseCase,
@@ -71,6 +74,7 @@ public class ProcessingOrchestratorService {
             SigningProperties signingProperties,
             GatewayMetadataProvider gatewayMetadataProvider) {
         this.validationService = Objects.requireNonNull(validationService, "OpenApiValidationService cannot be null");
+        this.specRegistry = Objects.requireNonNull(specRegistry, "OpenApiCurrentSpecRegistry cannot be null");
         this.consentIdValidationService = Objects.requireNonNull(
                 consentIdValidationService, "ConsentIdValidationService cannot be null");
         this.eventTimestampValidationService = Objects.requireNonNull(
@@ -254,7 +258,7 @@ public class ProcessingOrchestratorService {
 
         Map<String, String> headers = headersDTO.getHeaders() != null ? headersDTO.getHeaders() : Map.of();
         String host = extractHost(headers);
-        String url = extractUrl(headers);
+        String url = contractUrl(headersDTO);
         String orgId = signingProperties.getOrgId() != null ? signingProperties.getOrgId() : "";
 
         return MessageDTOBuilder.buildFromHeaders(
@@ -296,10 +300,17 @@ public class ProcessingOrchestratorService {
                         headers.getOrDefault("X-Forwarded-Host", "unknown")));
     }
 
-    private String extractUrl(Map<String, String> headers) {
-        return headers.getOrDefault("url",
-                headers.getOrDefault("Url",
-                        headers.getOrDefault("X-Forwarded-Uri", "/")));
+    /**
+     * {@code request.url} is the OpenAPI contract path. Path parameters stay as
+     * {@code {name}} instead of the concrete value sent in header {@code path}.
+     */
+    private String contractUrl(RequestHeadersDTO headersDTO) {
+        String path = headersDTO != null ? headersDTO.getPath() : null;
+        if (path == null || path.isBlank()) {
+            return "/";
+        }
+        return specRegistry.contractEndpoint(path)
+                .orElseGet(() -> OpenApiPathMatcher.extractOpenInsurancePath(path));
     }
 
     private static String shortMessage(String msg) {

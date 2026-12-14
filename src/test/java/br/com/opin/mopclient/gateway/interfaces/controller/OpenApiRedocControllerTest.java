@@ -37,7 +37,7 @@ class OpenApiRedocControllerTest {
         mockMvc.perform(get("/docs/specs/gateway.yml"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("MOP Client API")))
-                .andExpect(content().string(containsString("2.0.0")))
+                .andExpect(content().string(containsString("2.1.0")))
                 .andExpect(content().string(containsString("/data")));
     }
 

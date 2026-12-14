@@ -159,7 +159,7 @@ path: {path_MOP}
 operation: {GET|POST|PUT|DELETE}
 httpType: {Request|Response}
 statusCode: {obrigatório quando httpType=Response — use o status da spec OpenAPI, ex.: 201 para POST /consents}
-consent_id: {obrigatório em Response 2xx de fases 2 e 3}
+consentId: {obrigatório em Response 2xx de fases 2 e 3}
 clientSSId: {obrigatório nas Fases 2 e 3 — receptora}
 serverASId: {obrigatório nas Fases 2 e 3 — transmissora}
 traceOrigin: {opcional, ex.: CLIENT}
@@ -183,13 +183,13 @@ A mesma transação correlaciona os quatro eventos pelo mesmo `X-Correlation-Id`
 
 `httpType=Response` sem `statusCode` → **HTTP 400**.
 
-#### Header `consent_id`
+#### Header `consentId`
 
-Vale **somente** para `POST /v1/anonymize/data`. **Não** faz parte do contrato do funil (`POST /v1/data-funil-consents`).
+Vale **somente** para `POST /v1/anonymize/data`.
 
-Header HTTP: **`consent_id`**. Não enviar `consentId` no header. Somente URN (RFC8141), max. 256 caracteres, ex. `urn:prudential:C1DD93123`. O valor entra em `request.header.consent_id`.
+Header HTTP: **`consentId`** (camelCase, sem underscore). **Não** enviar `consent_id`: proxies (Nginx com `underscores_in_headers` desligado) descartam o nome com `_`, o gateway não vê o valor e responde HTTP 400 (`Header 'consentId' is required and cannot be empty`). Somente URN (RFC8141), max. 256 caracteres, ex. `urn:prudential:C1DD93123`. O valor entra em `request.header.consentId`.
 
-- **Obrigatório:** Response com status **200–299** nas Fases 2 e 3 (exceto webhooks). Ausência → **HTTP 400**.
+- **Obrigatório:** Response com status **200–299** nas Fases 2 e 3. Ausência → **HTTP 400**. **Não** se exige em `/open-insurance/dynamic-fields/` (não há consentimento nessa API) nem nos webhooks `products-services` / `dynamic-fields`.
 - **Opcional:** Fase 1 (dados abertos); `httpType=Request` (ex. POST de criação de consentimento); Response 4xx/5xx.
 - Se o header for enviado em qualquer cenário, formato inválido → **HTTP 400**.
 
@@ -197,12 +197,35 @@ Header HTTP: **`consent_id`**. Não enviar `consentId` no header. Somente URN (R
 
 Vale **somente** para `POST /v1/anonymize/data`. **Obrigatório em todo evento** (todas as fases).
 
-- Formato: `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`).
+- Formato: `ISO 8601 / RFC 3339` (exemplo `2026-11-03T15:42:33Z`).
 - Ingresso: header HTTP `eventTimestamp`.
 - O valor original é copiado para `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM **sem** substituição pela data/hora de recebimento (`metadata.timestamp` permanece o instante do gateway).
 - Ausência, nulo ou vazio → **HTTP 400** (`Header 'eventTimestamp' is required and cannot be empty`).
 - Formato inválido → **HTTP 400**. Em ambos os casos o evento **não** é enviado ao MOP.
 - Eventos da mesma interação (`X-Correlation-Id`) podem ter `eventTimestamp` diferentes.
+
+#### Header `x-fapi-interaction-id` (obrigatório)
+
+Vale **somente** para `POST /v1/anonymize/data`. **Obrigatório em todo evento** das Fases 1, 2 e 3, em Request e em Response.
+
+- Ingresso: header HTTP `x-fapi-interaction-id` (com hífen; `fapi_interaction_id` com underscore é descartado por proxies).
+- Ausência, nulo ou vazio → **HTTP 400** (`Header 'x-fapi-interaction-id' is required and cannot be empty`). O evento **não** é enviado ao MOP.
+- O valor é ecoado em `request.header` do payload enviado ao MOP.
+
+#### `request.url` no payload enviado ao MOP
+
+O corpo que o gateway entrega ao `/process` traz `request.url` com o **endpoint do contrato OpenAPI** da operação reportada. Os segmentos que na spec são parâmetros (`{nome}`) mantêm o nome do parâmetro. O valor concreto fica só em `trace.path`.
+
+| Header `path` (concreto) | `trace.path` | `request.url` |
+|---|---|---|
+| `/open-insurance/consents/v2/consents/urn:seguradora:ABC123` | `/open-insurance/consents/v2/consents/urn:seguradora:ABC123` | `/open-insurance/consents/v2/consents/{consentId}` |
+| `/open-insurance/channels/v1/referenced-network/country_12345/service_123` | `/open-insurance/channels/v1/referenced-network/country_12345/service_123` | `/open-insurance/channels/v1/referenced-network/{countrySubDivision}/{serviceType}` |
+| `/open-insurance/consents/v3/consents` (sem parâmetro) | `/open-insurance/consents/v3/consents` | `/open-insurance/consents/v3/consents` |
+
+- Fórmula: `basePath` do `servers.url` da spec + chave de `paths` casada com o `path` (a mesma resolução da validação OpenAPI, na mesma versão `v1`, `v2` ou `v3` do path).
+- Vale para todas as operações dos contratos em `swagger/` (todas as fases).
+- `path` sem operação correspondente na spec: `request.url` repete o `path` concreto normalizado.
+- Antes desta regra o campo vinha do header `url` / `X-Forwarded-Uri` e, sem eles, saía como `/`.
 
 #### `statusCode` com `httpType=Response`
 

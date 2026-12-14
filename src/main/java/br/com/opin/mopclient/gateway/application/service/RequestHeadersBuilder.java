@@ -45,7 +45,7 @@ public class RequestHeadersBuilder {
      * @param headers        Map of all request headers
      * @param clientSSId     Client SS identifier
      * @param serverASId     Server AS identifier
-     * @param consentId      Consent identifier (header {@code consent_id})
+     * @param consentId      Consent identifier (header {@code consentId})
      * @param eventTimestamp Instant of the interaction event (header or JSON {@code eventTimestamp})
      * @return Built RequestHeadersDTO
      */
@@ -167,11 +167,11 @@ public class RequestHeadersBuilder {
         return copy;
     }
 
-    /** Puts canonical {@code consent_id} into {@code request.header}. */
+    /** Puts canonical {@code consentId} into {@code request.header}. */
     private static Map<String, String> syncConsentIdInHeaders(Map<String, String> headers, String consentId) {
         Map<String, String> copy = headers != null ? new HashMap<>(headers) : new HashMap<>();
         removeHeaderIgnoreCase(copy, HttpHeaderConstants.CONSENT_ID);
-        removeHeaderIgnoreCase(copy, "consentId");
+        removeHeaderIgnoreCase(copy, "consent_id");
         if (consentId != null && !consentId.isBlank()) {
             copy.put(HttpHeaderConstants.CONSENT_ID, consentId);
         }

@@ -24,6 +24,10 @@ public class HttpRequestInfoDTO {
     @JsonProperty("host")
     private String host;
 
+    /**
+     * OpenAPI contract path of the reported operation, with parameter placeholders
+     * (example {@code /open-insurance/consents/v2/consents/{consentId}}).
+     */
     @JsonProperty("url")
     private String url;
 
