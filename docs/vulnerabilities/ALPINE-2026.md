@@ -33,6 +33,26 @@ docker run --rm <imagem> sh -c "apk info sqlite-libs libgcrypt"
 
 Esperado: `sqlite-libs-3.53.2-r0` (ou superior) e `libgcrypt` ≥ 1.11.3-r0.
 
+## Wiz — imagem 2.0.0 (2026-12)
+
+A tag publicada `ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:2.0.0` foi reprovada no image scan (Wiz), severidade **HIGH**, pacotes do Alpine **3.24** congelados no build da 2.0.0. Não há waiver na esteira do consumidor. Os fixes já estão no repositório Alpine; um rebuild com `apk upgrade` sobre `alpine:3.24` atual puxa as revisões corrigidas. O `Dockerfile` recusa o build se o índice ainda servir a revisão vulnerável.
+
+| Pacote | Versão na 2.0.0 | CVEs | Fix mínimo |
+|--------|-----------------|------|------------|
+| `libcrypto3` | 3.5.9-r1 | CVE-2026-124709, CVE-2026-107494, CVE-2026-107493, CVE-2026-121482 | 3.5.9-r2 ou 3.5.10-r0 |
+| `libssl3` | 3.5.9-r1 | CVE-2026-84786, CVE-2026-107494, CVE-2026-124709, CVE-2026-107493, CVE-2026-121482 | 3.5.9-r2 ou 3.5.10-r0 |
+| `busybox`, `busybox-binsh`, `ssl_client` | 1.37.0-r31 | CVE-2026-140044 | 1.37.0-r32 |
+
+Publicação da imagem reconstruída: **2.1.0**.
+
+Após o rebuild:
+
+```bash
+docker run --rm <imagem> sh -c "apk info -e libcrypto3 libssl3 busybox busybox-binsh ssl_client"
+```
+
+Esperado: `libcrypto3` e `libssl3` ≥ 3.5.9-r2; `busybox`, `busybox-binsh` e `ssl_client` ≥ 1.37.0-r32.
+
 ## Último scan
 
-**2026-10-06** — Trivy na CI (`develop`): Alpine **3.24.2** com **0** vulnerabilidades. Screenshot: [`image-20261006-152900.png`](image-20261006-152900.png).
+**2026-10-06** — Trivy na CI (`develop`): Alpine **3.24.2** com **0** vulnerabilidades. Screenshot: [`image-20261006-152900.png`](image-20261006-152900.png). O scan Wiz de dezembro/2026 é posterior a esse Trivy e achou os pacotes acima na tag **2.0.0** já publicada.

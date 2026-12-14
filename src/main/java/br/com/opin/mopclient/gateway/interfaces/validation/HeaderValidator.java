@@ -1,10 +1,13 @@
 package br.com.opin.mopclient.gateway.interfaces.validation;
 
 import br.com.opin.mopclient.gateway.application.service.ConsentIdValidationService;
+import br.com.opin.mopclient.gateway.interfaces.constants.HttpHeaderConstants;
 import br.com.opin.mopclient.gateway.interfaces.dto.RequestHeadersDTO;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpMethod;
 import br.com.opin.mopclient.gateway.interfaces.enums.HttpType;
+import br.com.opin.mopclient.anonymization.interfaces.dto.validation.Validation;
 import br.com.opin.mopclient.shared.util.ConsentIdUrnFormat;
+import br.com.opin.mopclient.shared.util.EndpointUriPrefixFormat;
 import br.com.opin.mopclient.shared.util.EventTimestampFormat;
 import br.com.opin.mopclient.validator.application.service.OpenApiCurrentSpecRegistry;
 import br.com.opin.mopclient.validator.application.service.OpenInsurancePhase;
@@ -53,9 +56,9 @@ public class HeaderValidator {
      * @param statusCode       HTTP status code (required when httpType is Response; optional when Request)
      * @param clientSSId     Client SS identifier; required on Fase 2/3 (optional on Fase 1)
      * @param serverASId     Server AS identifier; required on Fase 2/3 (optional on Fase 1)
-     * @param consentId      Consent identifier (header {@code consent_id}); required only for
+     * @param consentId      Consent identifier (header {@code consentId}); required only for
      *                       Fase 2/3 Response with status 200–299 (except webhook exceptions)
-     * @param eventTimestamp Interaction instant (required on every event; {@code YYYY-MM-DDTHHhmm:ss})
+     * @param eventTimestamp Interaction instant (required on every event; {@code ISO 8601 / RFC 3339})
      * @return ValidationResult with error message if validation fails
      */
     public ValidationResult validate(String correlationId, String origin, String path,
@@ -136,11 +139,11 @@ public class HeaderValidator {
         if (StringUtils.hasText(consentId)) {
             if (!ConsentIdUrnFormat.isValid(consentId)) {
                 return ValidationResult.error(
-                        "Header 'consent_id' must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE
+                        "Header 'consentId' must be a URN (RFC8141), e.g. " + ConsentIdUrnFormat.EXAMPLE
                                 + ". Received: '" + consentId.trim() + "'");
             }
         } else if (consentIdRequired(path, httpType, statusCode)) {
-            return ValidationResult.error("Header 'consent_id' is required and cannot be empty");
+            return ValidationResult.error("Header 'consentId' is required and cannot be empty");
         }
         if (!StringUtils.hasText(eventTimestamp)) {
             return ValidationResult.error("Header 'eventTimestamp' is required and cannot be empty");
@@ -150,6 +153,35 @@ public class HeaderValidator {
                     "Header 'eventTimestamp' must match " + EventTimestampFormat.PATTERN
                             + " (example " + EventTimestampFormat.EXAMPLE + "). Received: '"
                             + eventTimestamp.trim() + "'");
+        }
+        return ValidationResult.success();
+    }
+
+    /**
+     * {@code endpointUriPrefix} is optional. A present value that fails URI, pattern or minimum length
+     * discards the event: HTTP 400, status {@code DISCARDED}, and the payload is not queued.
+     */
+    public ValidationResult validateEndpointUriPrefix(String endpointUriPrefix) {
+        if (EndpointUriPrefixFormat.isValid(endpointUriPrefix)) {
+            return ValidationResult.success();
+        }
+        Validation finding = Validation.builder()
+                .code("INVALID_ENDPOINT_URI_PREFIX")
+                .severity("ERROR")
+                .attribute(EndpointUriPrefixFormat.HEADER)
+                .violation(EndpointUriPrefixFormat.VIOLATION)
+                .build();
+        return ValidationResult.discarded(EndpointUriPrefixFormat.VIOLATION, finding);
+    }
+
+    /**
+     * {@code x-fapi-interaction-id} is required on every event (Fase 1, 2 and 3), Request and Response.
+     * A missing or blank value returns HTTP 400.
+     */
+    public ValidationResult validateFapiInteractionId(String fapiInteractionId) {
+        if (!StringUtils.hasText(fapiInteractionId)) {
+            return ValidationResult.error(
+                    "Header '" + HttpHeaderConstants.FAPI_INTERACTION_ID + "' is required and cannot be empty");
         }
         return ValidationResult.success();
     }
@@ -232,27 +264,43 @@ public class HeaderValidator {
      */
     public static class ValidationResult {
         private final boolean valid;
+        private final boolean discarded;
         private final String errorMessage;
+        private final Validation finding;
 
-        private ValidationResult(boolean valid, String errorMessage) {
+        private ValidationResult(boolean valid, boolean discarded, String errorMessage, Validation finding) {
             this.valid = valid;
+            this.discarded = discarded;
             this.errorMessage = errorMessage;
+            this.finding = finding;
         }
 
         public static ValidationResult success() {
-            return new ValidationResult(true, null);
+            return new ValidationResult(true, false, null, null);
         }
 
         public static ValidationResult error(String errorMessage) {
-            return new ValidationResult(false, errorMessage);
+            return new ValidationResult(false, false, errorMessage, null);
+        }
+
+        public static ValidationResult discarded(String errorMessage, Validation finding) {
+            return new ValidationResult(false, true, errorMessage, finding);
         }
 
         public boolean isValid() {
             return valid;
         }
 
+        public boolean isDiscarded() {
+            return discarded;
+        }
+
         public String getErrorMessage() {
             return errorMessage;
+        }
+
+        public Validation getFinding() {
+            return finding;
         }
     }
 }

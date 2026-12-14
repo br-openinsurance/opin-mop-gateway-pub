@@ -56,7 +56,7 @@
           { "key": "operation", "value": "GET", "description": "[MOP — Obrigatório] Verbo da API original." },
           { "key": "httpType", "value": "Response", "description": "[MOP — Obrigatório] Response valida o schema do statusCode." },
           { "key": "statusCode", "value": "200", "description": "[MOP — Condicional / obrigatório em Response] GET lista sucesso = 200." },
-          { "key": "consent_id", "value": "urn:prudential:C1DD93123", "description": "[MOP — Condicional] Obrigatório em Response 2xx das Fases 2 e 3. URN RFC8141." },
+          { "key": "consentId", "value": "urn:prudential:C1DD93123", "description": "[MOP — Condicional] Obrigatório em Response 2xx das Fases 2 e 3. URN RFC8141." },
           { "key": "clientSSId", "value": "{{clientSSId}}", "description": "[MOP — Obrigatório nas Fases 2 e 3] Receptora (SS). Manter marcado." },
           { "key": "serverASId", "value": "{{serverASId}}", "description": "[MOP — Obrigatório nas Fases 2 e 3] Transmissora (AS). Manter marcado. Nome do header: serverASId." },
           { "key": "Authorization", "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.exemplo-token-insurance-auto", "disabled": true, "description": "[Aplicação Insurance Auto — Obrigatório] Token da chamada ao parceiro. Não enviar ao MOP." },

@@ -30,7 +30,7 @@ class EventTimestampValidationServiceTest {
     }
 
     @Test
-    @DisplayName("CA13 — YYYY-MM-DDTHHhmm:ss is accepted")
+    @DisplayName("CA13 — ISO 8601 / RFC 3339 is accepted")
     void shouldAcceptCanonicalFormat() {
         Optional<Validation> result = service.validate(headers("client", EventTimestampFormat.EXAMPLE));
 
@@ -38,7 +38,7 @@ class EventTimestampValidationServiceTest {
     }
 
     @Test
-    @DisplayName("CA14 — ISO-8601 with colon, blank, null and garbage are invalid or missing")
+    @DisplayName("CA14 — missing offset, legacy h-separator and garbage are invalid or missing")
     void shouldRejectInvalidValues() {
         assertEquals(
                 EventTimestampValidationService.CODE_INVALID,
@@ -58,8 +58,8 @@ class EventTimestampValidationServiceTest {
     @DisplayName("CA16 — distinct valid timestamps for the same correlationId are both accepted")
     void shouldAcceptDifferentTimestampsForSameInteraction() {
         String correlationId = "fapi-same-interaction";
-        Optional<Validation> first = service.validate(headersWithCorrelation("client", "2026-11-03T15h42:33", correlationId));
-        Optional<Validation> second = service.validate(headersWithCorrelation("server", "2026-11-03T15h43:01", correlationId));
+        Optional<Validation> first = service.validate(headersWithCorrelation("client", "2026-11-03T15:42:33Z", correlationId));
+        Optional<Validation> second = service.validate(headersWithCorrelation("server", "2026-11-03T15:43:01Z", correlationId));
 
         assertTrue(first.isEmpty());
         assertTrue(second.isEmpty());

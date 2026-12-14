@@ -93,6 +93,16 @@ class ConsentIdValidationServiceTest {
     }
 
     @Test
+    @DisplayName("Dynamic Fields API Response 2xx does not require consentId")
+    void shouldSkipDynamicFieldsApi() {
+        Optional<Validation> result = service.validate(responseHeaders(
+                "/open-insurance/dynamic-fields/v2/damage-and-person", "200", null));
+
+        assertTrue(result.isEmpty());
+        verify(specRegistry, never()).phaseForPath(anyString());
+    }
+
+    @Test
     @DisplayName("CA05 — webhook exception paths do not require consentId")
     void shouldSkipWebhookExceptions() {
         Optional<Validation> result = service.validate(responseHeaders(WEBHOOK_EXCEPTION, "200", null));

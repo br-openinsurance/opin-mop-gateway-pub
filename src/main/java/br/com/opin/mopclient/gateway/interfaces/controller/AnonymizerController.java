@@ -72,7 +72,8 @@ public class AnonymizerController {
      * If the body parses to a JSON array or any non-object root, the request is rejected with HTTP 400
      * (one business event per request — no batch arrays).
      * Required headers: X-Correlation-Id (correlationId), origin (client/server), path, operation, httpType,
-     * eventTimestamp ({@code YYYY-MM-DDTHHhmm:ss}). {@code consent_id} is required
+     * eventTimestamp ({@code ISO 8601 / RFC 3339}), x-fapi-interaction-id (Fase 1, 2 and 3).
+     * {@code consentId} is required
      * only for Fase 2/3 Response events with status 200–299 (except webhook exceptions).
      * Optional: statusCode (obrigatório quando httpType=Response), traceOrigin.
      * {@code clientSSId} and {@code serverASId} are required on Fase 2/3 (optional on Fase 1).
@@ -89,8 +90,8 @@ public class AnonymizerController {
      * @param traceOrigin      Trace event origin, e.g. CLIENT (optional)
      * @param clientSSId     Client SS identifier - receiver (required on Fase 2/3)
      * @param serverASId     Server AS identifier - transmitter (required on Fase 2/3)
-     * @param consentId      Consent identifier from header {@code consent_id} (required on Fase 2/3 Response 2xx)
-     * @param eventTimestamp Instant of the interaction event (required header {@code YYYY-MM-DDTHHhmm:ss})
+     * @param consentId      Consent identifier from header {@code consentId} (required on Fase 2/3 Response 2xx)
+     * @param eventTimestamp Instant of the interaction event (required header {@code ISO 8601 / RFC 3339})
      * @param headers        All request headers
      * @return ResponseEntity with delivered (200), accepted-for-retry (202) or error (400/500)
      */
@@ -115,6 +116,12 @@ public class AnonymizerController {
 
         String resolvedConsentId = firstNonBlank(consentId);
         String resolvedEventTimestamp = firstNonBlank(eventTimestamp);
+        HeaderValidator.ValidationResult prefixResult = headerValidator.validateEndpointUriPrefix(
+                headerIgnoreCase(headers, ENDPOINT_URI_PREFIX));
+        if (!prefixResult.isValid()) {
+            LOGGER.warn("Header validation failed: {}", prefixResult.getErrorMessage());
+            return responseBuilder.buildDiscardedResponse(prefixResult.getErrorMessage(), prefixResult.getFinding());
+        }
         HeaderValidator.ValidationResult validationResult = headerValidator.validate(
                 correlationId, origin, path, operation, httpType, statusCode,
                 clientSSId, serverASId, resolvedConsentId, resolvedEventTimestamp);
@@ -122,6 +129,14 @@ public class AnonymizerController {
             LOGGER.warn("Header validation failed: {}", validationResult.getErrorMessage());
             return responseBuilder.buildErrorResponse(
                     HttpStatus.BAD_REQUEST, "Invalid header", validationResult.getErrorMessage());
+        }
+
+        HeaderValidator.ValidationResult fapiResult = headerValidator.validateFapiInteractionId(
+                headerIgnoreCase(headers, FAPI_INTERACTION_ID));
+        if (!fapiResult.isValid()) {
+            LOGGER.warn("Header validation failed: {}", fapiResult.getErrorMessage());
+            return responseBuilder.buildErrorResponse(
+                    HttpStatus.BAD_REQUEST, "Invalid header", fapiResult.getErrorMessage());
         }
 
         try {
@@ -206,6 +221,18 @@ public class AnonymizerController {
                     "Unexpected error", 
                     "An unexpected error occurred while processing the request");
         }
+    }
+
+    private static String headerIgnoreCase(Map<String, String> headers, String name) {
+        if (headers == null || name == null) {
+            return null;
+        }
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            if (name.equalsIgnoreCase(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     private static String firstNonBlank(String... values) {

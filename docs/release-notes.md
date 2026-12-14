@@ -2,13 +2,13 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 27 de novembro de 2026.**
+**Última atualização do documento: 8 de dezembro de 2026.**
 
 > [!NOTE]
-> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v2.0.0`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v2.1.0`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.1.0
 > ```
 
 ```mermaid
@@ -23,6 +23,7 @@ flowchart LR
 ---
 
 ## Versões da release note
+- [2.1.0 (2026-12-14)](#v2-1-0)
 - [2.0.0 (2026-11-27)](#v2-0-0)
 - [1.0.9 (2026-10-29)](#v1-0-9)
 - [1.0.8 (2026-10-15)](#v1-0-8)
@@ -38,6 +39,35 @@ flowchart LR
 ---
 ---
 
+<a id="v2-1-0"></a>
+
+## 2.1.0
+
+Imagem: **`v2.1.0`**. Continua o contrato da **2.0.0** no `POST /v1/anonymize/data`. Esta versão corrige o header de consentimento, o `timestamp` enviado à PCM e o JSON de `trace`.
+
+### Bug fixes
+
+- **Header `consentId` (sem underscore):** o nome HTTP do identificador no rastreio passa de `consent_id` para **`consentId`**. Proxies (Nginx com `underscores_in_headers` desligado) descartam o nome com `_`: a URN ia preenchida no cliente e o gateway respondia HTTP **400** (`Header 'consentId' is required and cannot be empty`). **`consent_id` não é aceito.** A obrigatoriedade por fase da 2.0.0 permanece.
+- **`timestamp` com milissegundos (RN02):** o `timestamp` gerado pelo gateway no recebimento do evento sai em ISO 8601, UTC, com precisão de milissegundos: `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` (ex.: `2026-09-24T21:26:35.123Z`). O valor anterior `2026-12-08T18:54:49Z` (sem fração) não atendia a PCM. O campo é criado pelo MOP e **não** usa o `eventTimestamp` informado pela participante. Vale para `metadata.timestamp` do payload de rastreio e para o `timestamp` das respostas HTTP do gateway.
+- **Alpine HIGH na imagem 2.0.0 (Wiz):** a tag `2.0.0` leva `libcrypto3`/`libssl3` **3.5.9-r1** (CVE-2026-124709, CVE-2026-107494, CVE-2026-107493, CVE-2026-121482, CVE-2026-84786) e `busybox`/`busybox-binsh`/`ssl_client` **1.37.0-r31** (CVE-2026-140044). O runtime continua **`alpine:3.24`**, com `apk upgrade` e piso explícito: OpenSSL ≥ **3.5.9-r2** e BusyBox ≥ **1.37.0-r32**. Sem esses pacotes no índice, o build falha. Detalhes: [`docs/vulnerabilities/ALPINE-2026.md`](vulnerabilities/ALPINE-2026.md).
+- **`eventTimestamp` em ISO 8601 / RFC 3339:** o header deixa o formato `YYYY-MM-DDTHHhmm:ss` (`2026-12-08T15h43:37`). O valor aceito traz offset, por exemplo `2026-11-03T15:42:33Z`, `2026-11-03T15:42:33.123Z` ou `2026-12-08T18:42:33-03:00`. Sem offset, com o separador `h`, ou data impossível → HTTP **400**. O texto informado pela participante segue ecoado em `trace.eventTimestamp`, sem virar o `timestamp` do MOP.
+
+### New features
+
+- **Header `x-fapi-interaction-id` obrigatório (Fases 1, 2 e 3):** o `POST /v1/anonymize/data` exige o header em todo evento, Request e Response, em qualquer `statusCode`. Ausência ou valor vazio → HTTP **400** (`Header 'x-fapi-interaction-id' is required and cannot be empty`); o evento **não** segue ao MOP. O nome usa hífen: a forma com underscore (`fapi_interaction_id`) é descartada por proxies. O funil PCM não usa esse header.
+- **`request.url` com o endpoint do contrato:** no JSON enviado ao `/process`, `request.url` traz o path da operação na spec OpenAPI, com o nome dos parâmetros. Exemplo: header `path` `/open-insurance/consents/v2/consents/urn:seguradora:ABC123` → `request.url` `/open-insurance/consents/v2/consents/{consentId}`; `/open-insurance/channels/v1/referenced-network/country_12345/service_123` → `/open-insurance/channels/v1/referenced-network/{countrySubDivision}/{serviceType}`. `trace.path` segue com o valor concreto. Vale para as 474 operações das specs v1, v2 e v3. `path` sem operação na spec: `request.url` repete o path concreto. Antes saía `/` (ou o header `url` / `X-Forwarded-Uri`). Ver [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md#request-url-no-payload-enviado-ao-mop).
+- **API Dynamic Fields sem `consentId`:** Response 200–299 de `/open-insurance/dynamic-fields/` (ex.: `/open-insurance/dynamic-fields/v2/damage-and-person`) **não** exige o header. Essa API não tem consentimento. A exceção dos webhooks `products-services` / `dynamic-fields` continua.
+- **`trace` sem campos vazios:** no JSON enviado ao MOP, campo de `trace` ausente, nulo ou em branco é omitido. Entram nessa regra `clientSSId`, `serverASId`, `consentId`, `statusCode`, `httpType`, `traceOrigin`, `eventTimestamp` e `orgId`. Valor preenchido permanece. `clientSSId` não é mais preenchido com `origin` quando o header não veio.
+
+### Enhancements
+
+- **Documentação do header `consentId`:** README, wiki, [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md), [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) e a spec OpenAPI do gateway descrevem o nome `consentId`, a rejeição de `consent_id` e a exceção de `/open-insurance/dynamic-fields/`. O funil PCM não usa esse header.
+
+```bash
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.1.0
+```
+
+---
 <a id="v2-0-0"></a>
 
 ## 2.0.0
@@ -46,18 +76,18 @@ Imagem oficial: **`v2.0.0`**. Metadados do JAR: `mop.gateway.metadata.version=2.
 
 ### Bug fixes
 
-- **`consent_id` na imagem 1.0.9:** a tag `1.0.9` publicada exigia o identificador em **todo** `POST /anonymize/data` e respondia HTTP **400** (`Header 'consentId' is required…`), inclusive em Fase 1, Request e 4xx/5xx. A **2.0.0** aplica a tabela abaixo: header HTTP **`consent_id`**; ausência só bloqueia quando a regra da fase exige.
+- **`consentId` na imagem 1.0.9:** a tag `1.0.9` publicada exigia o identificador em **todo** `POST /anonymize/data` e respondia HTTP **400** (`Header 'consentId' is required…`), inclusive em Fase 1, Request e 4xx/5xx. A **2.0.0** aplica a tabela abaixo: header HTTP **`consentId`** (sem underscore; **`consent_id` não é aceito** — proxies descartam o `_` e o gateway responde 400 como header vazio); ausência só bloqueia quando a regra da fase exige.
 
 ### New features
 
-- **Headers de rastreio `consent_id` e `eventTimestamp`:** o `POST /v1/anonymize/data` documenta e valida, de forma explícita por fase, os headers `consent_id` e `eventTimestamp`. Não se aplicam ao funil (`POST /v1/data-funil-consents`).
+- **Headers de rastreio `consentId` e `eventTimestamp`:** o `POST /v1/anonymize/data` documenta e valida, de forma explícita por fase, os headers `consentId` e `eventTimestamp`. `consentId` é header só deste rastreio.
 
 #### Obrigatoriedade por fase (`POST /v1/anonymize/data`)
 
 | Header | Fase 1 — Dados Abertos (`channels`, `products-services`, …) | Fases 2 e 3 — transacional (`consents`, `customers`, `insurance-*`, `quote-*`, …) |
 |--------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | **`eventTimestamp`** | **Obrigatório em todo evento** (Request e Response, qualquer `statusCode`). Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e enviado à PCM **sem** substituir pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**; o evento **não** segue ao MOP. | **Obrigatório em todo evento** (mesma regra da Fase 1). |
-| **`consent_id`** | **Opcional.** Não há consentimento nessas APIs: **omitir** o header. Não existe URN padrão/sentinela. Se for enviado, deve ser URN RFC8141 (max. 256); formato inválido → **HTTP 400**. | **Obrigatório** em `httpType=Response` com `statusCode` **200–299** (exceto webhooks `products-services` / `dynamic-fields`). Ausência → **HTTP 400**. **Opcional** em `httpType=Request` (ex.: POST de criação de consentimento, quando o URN ainda não existe) e em Response **4xx/5xx**. Se enviado, URN RFC8141; formato inválido → **HTTP 400**. |
+| **`consentId`** | **Opcional.** Não há consentimento nessas APIs: **omitir** o header. Não existe URN padrão/sentinela. Se for enviado, deve ser URN RFC8141 (max. 256); formato inválido → **HTTP 400**. | **Obrigatório** em `httpType=Response` com `statusCode` **200–299** (exceto a API `/open-insurance/dynamic-fields/` e os webhooks `products-services` / `dynamic-fields`). Ausência → **HTTP 400**. **Opcional** em `httpType=Request` (ex.: POST de criação de consentimento, quando o URN ainda não existe) e em Response **4xx/5xx**. Se enviado, URN RFC8141; formato inválido → **HTTP 400**. |
 | **`clientSSId`** | **Opcional.** | **Obrigatório** em todo evento (Request e Response). Ausência → **HTTP 400**. Vai para `trace.clientSSId`. |
 | **`serverASId`** | **Opcional.** | **Obrigatório** em todo evento (Request e Response). Ausência → **HTTP 400**. Vai para `trace.serverASId`. Sem este header o MOP Server rejeita APIs como `insurance-auto`. |
 
@@ -65,7 +95,7 @@ Imagem oficial: **`v2.0.0`**. Metadados do JAR: `mop.gateway.metadata.version=2.
 
 - **ReDoc:** `GET {context-path}/docs` renderiza as specs YAML do rastreio e do funil (`?spec=funil`). Spec do gateway em `info.version: 2.0.0`. Guia: [`REDOC.md`](REDOC.md).
 - **Funil — variável de destino:** `MOP_CONSENT_FUNNEL_METRICS_URL` é **obrigatória** para o `POST /data-funil-consents`. Sem ela o health pode subir e o POST do funil retorna **HTTP 500**. Sandbox: `https://mop-server-entrypoint-sandbox.opinbrasil.com.br/metrics`.
-- **Documentação alinhada à regra vigente:** README, wiki, [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md), [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) e [`DOCUMENTACAO.md`](DOCUMENTACAO.md) descrevem a mesma obrigatoriedade por fase (incluindo o exemplo de Fase 1 sem `consent_id` e com `eventTimestamp`). Header de rastreio padronizado em **`consent_id`**.
+- **Documentação alinhada à regra vigente:** README, wiki, [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md), [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) e [`DOCUMENTACAO.md`](DOCUMENTACAO.md) descrevem a mesma obrigatoriedade por fase (incluindo o exemplo de Fase 1 sem `consentId` e com `eventTimestamp`). Header de rastreio padronizado em **`consentId`**.
 - **Inventário de endpoints Open Insurance:** [`ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt`](ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt) lista as operações das Fases 1, 2 e 3 nas versões **v1 / v2 / v3** do path, para cobertura de testes e do header `path`.
 
 ```bash
@@ -87,7 +117,7 @@ Evidências: [`docs/PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md) · [`docs/CENARIOS_
 ### New features
 
 - **`eventTimestamp` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `eventTimestamp` é **obrigatório em todo evento** (todas as fases), formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`). O valor original é preservado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM, sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**; o evento **não** é enviado ao MOP.
-- **`consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `consent_id` é **obrigatório em Response 200–299 das Fases 2 e 3** (exceto webhooks). **Opcional** na Fase 1, em `httpType=Request` e em respostas 4xx/5xx. Quando obrigatório, ausência → **HTTP 400** e o evento **não** é enviado ao MOP. Se o header for enviado, deve ser URN RFC8141. **Não se aplica** ao funil (`POST /v1/data-funil-consents`).
+- **`consentId` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `consentId` é **obrigatório em Response 200–299 das Fases 2 e 3** (exceto a API `/open-insurance/dynamic-fields/` e os webhooks `products-services` / `dynamic-fields`). **Opcional** na Fase 1, em `httpType=Request` e em respostas 4xx/5xx. Quando obrigatório, ausência → **HTTP 400** e o evento **não** é enviado ao MOP. Se o header for enviado, deve ser URN RFC8141. Header só do rastreio.
 
 ### Enhancements
 

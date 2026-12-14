@@ -16,17 +16,19 @@ Somente achados com os níveis de severidade abaixo estão **no escopo de remedi
 
 Achados fora desse escopo podem constar nos exports das varreduras por transparência, mas **não exigem** ticket de remediação nem bloqueio de release.
 
-> **JDK (2026-11):** **CVE-2026-94103** em Java **17.0.20**. Runtime da imagem e JDK da CI passam a **Temurin 17.0.21+9** (`eclipse-temurin:17.0.21_9-jre-alpine-3.24`). Detalhes: [`CVE-2026-94103.md`](CVE-2026-94103.md). Publicação: **1.0.9**; vigente na **2.0.0**.
+> **JDK (2026-11):** **CVE-2026-94103** em Java **17.0.20**. Runtime da imagem e JDK da CI passam a **Temurin 17.0.21+9** (`eclipse-temurin:17.0.21_9-jre-alpine-3.24`). Detalhes: [`CVE-2026-94103.md`](CVE-2026-94103.md). Publicação: **1.0.9**; vigente na **2.1.0**.
 >
 > **Último scan Trivy (2026-10-07):** Alpine **3.24.2** = **0**. JAR = **1** (`CVE-2026-47884` em `spring-webmvc` 6.2.19). Exploração exige `XsltView` + mapeamento `/**` com renderização de view sem nome explícito — **não se aplica** a este REST. Ver [`CVE-2026-47884.md`](CVE-2026-47884.md) e VEX [`vex-CVE-2026-47884.json`](vex-CVE-2026-47884.json). Evidência: [`image-20261007-000000.png`](image-20261007-000000.png).
 >
 > **MAPFRE / Trivy (2026-10):** remediação — Jackson 2 **2.21.7**, Jackson 3 **3.1.7**, Tomcat **11.0.25**, RabbitMQ AMQP **5.37.0**, Spring Boot **4.1.1** / Spring Framework **7.0.9**. Actuator sem `*`; respostas de erro sem `Throwable#getMessage()`. `spring-boot-devtools` não está no projeto.
 >
-> **Dependabot (2026-10):** tratados na **1.0.8** e vigentes na **2.0.0** — **#38** Spring Framework Improper Path Limitation in XsltView (Critical, **CVE-2026-47884**) → Spring Framework **7.0.9** + Boot **4.1.1**. **#40** Malformed UTF-8 in shortstr; **#39** plaintext broker credentials in `ConnectionFactoryConfigurator.load()`; **#41** JSONReader JSON-RPC DoS (todos Moderate, `amqp-client`) → **5.37.0** (os três; ver [`amqp-client-dependabot.md`](amqp-client-dependabot.md)).
+> **Dependabot (2026-10):** tratados na **1.0.8** e vigentes na **2.1.0** — **#38** Spring Framework Improper Path Limitation in XsltView (Critical, **CVE-2026-47884**) → Spring Framework **7.0.9** + Boot **4.1.1**. **#40** Malformed UTF-8 in shortstr; **#39** plaintext broker credentials in `ConnectionFactoryConfigurator.load()`; **#41** JSONReader JSON-RPC DoS (todos Moderate, `amqp-client`) → **5.37.0** (os três; ver [`amqp-client-dependabot.md`](amqp-client-dependabot.md)).
 >
 > **Tenable (2026-06-26):** achados em dependências Java eram severidade **Low** (ex.: Spring `spring-webmvc` 6.2.11) — **fora** do escopo de remediação acima.
 >
 > **Alpine (histórico 2026-06):** **Critical** e **High** em `sqlite-libs` e `libgcrypt` na 3.23 — **remediado** na 3.24. Detalhes: [ALPINE-2026.md](ALPINE-2026.md).
+>
+> **Wiz (2026-12):** imagem **2.0.0** com 13 **HIGH** em `libcrypto3`/`libssl3` 3.5.9-r1 e `busybox` 1.37.0-r31. Rebuild na **2.1.0** exige `libcrypto3`/`libssl3` ≥ 3.5.9-r2 e `busybox` ≥ 1.37.0-r32. Detalhes: [ALPINE-2026.md](ALPINE-2026.md).
 
 ## Inventário de varreduras
 

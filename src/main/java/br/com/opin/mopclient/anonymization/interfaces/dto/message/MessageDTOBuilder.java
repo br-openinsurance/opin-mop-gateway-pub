@@ -36,20 +36,12 @@ public final class MessageDTOBuilder {
         String origin = headersDTO.getOrigin();
         String path = headersDTO.getPath();
         String operation = headersDTO.getOperation();
-        String clientSSId = headersDTO.getClientSSId() != null && !headersDTO.getClientSSId().isBlank()
-                ? headersDTO.getClientSSId() : origin;
-        String serverASId = headersDTO.getServerASId() != null && !headersDTO.getServerASId().isBlank()
-                ? headersDTO.getServerASId() : "";
+        String clientSSId = present(headersDTO.getClientSSId());
+        String serverASId = present(headersDTO.getServerASId());
         String timestamp = IsoUtcTimestamp.normalizeOrNow(headersDTO.getTimestamp());
 
         Map<String, String> headers = headersDTO.getHeaders() != null ? headersDTO.getHeaders() : Map.of();
         String method = extractMethod(headers);
-
-        String traceOrigin = headersDTO.getTraceOrigin() != null && !headersDTO.getTraceOrigin().isBlank()
-                ? headersDTO.getTraceOrigin()
-                : "";
-        String httpType = headersDTO.getHttpType() != null ? headersDTO.getHttpType() : "";
-        String statusCode = headersDTO.getStatusCode() != null ? headersDTO.getStatusCode() : "";
 
         MetadataDTO metadata = MetadataDTO.builder()
                 .version(metadataVersion != null && !metadataVersion.isBlank() ? metadataVersion : "unknown")
@@ -65,17 +57,17 @@ public final class MessageDTOBuilder {
                 .correlationId(correlationId)
                 .mopReportId(mopReportId != null ? mopReportId : correlationId)
                 .traceId(generateTraceId())
-                .path(path != null ? path : "")
-                .operation(operation != null ? operation : "")
-                .httpType(httpType)
-                .statusCode(statusCode)
-                .clientSSId(clientSSId != null ? clientSSId : "")
-                .serverASId(serverASId != null ? serverASId : "")
-                .origin(origin != null ? origin : "")
-                .traceOrigin(traceOrigin)
-                .orgId(orgId != null ? orgId : "")
-                .consentId(headersDTO.getConsentId() != null ? headersDTO.getConsentId() : "")
-                .eventTimestamp(headersDTO.getEventTimestamp() != null ? headersDTO.getEventTimestamp() : "")
+                .path(present(path))
+                .operation(present(operation))
+                .httpType(present(headersDTO.getHttpType()))
+                .statusCode(present(headersDTO.getStatusCode()))
+                .clientSSId(clientSSId)
+                .serverASId(serverASId)
+                .origin(present(origin))
+                .traceOrigin(present(headersDTO.getTraceOrigin()))
+                .orgId(present(orgId))
+                .consentId(present(headersDTO.getConsentId()))
+                .eventTimestamp(present(headersDTO.getEventTimestamp()))
                 .build();
 
         HttpRequestInfoDTO request = HttpRequestInfoDTO.builder()
@@ -102,6 +94,11 @@ public final class MessageDTOBuilder {
                 .privacy(privacy)
                 .payload(payload)
                 .build();
+    }
+
+    /** Blank or missing values are omitted from {@code trace}. */
+    private static String present(String value) {
+        return value != null && !value.isBlank() ? value.trim() : null;
     }
 
     private static String extractMethod(Map<String, String> headers) {

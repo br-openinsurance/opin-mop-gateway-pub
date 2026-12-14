@@ -41,6 +41,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -82,6 +83,10 @@ class AnonymizerControllerTest {
         jsonNode = OBJECT_MAPPER.readTree(VALID_JSON);
         headers = Collections.singletonMap("custom-header", "custom-value");
         MopReportidContext.clear();
+        lenient().when(headerValidator.validateEndpointUriPrefix(any()))
+                .thenReturn(HeaderValidator.ValidationResult.success());
+        lenient().when(headerValidator.validateFapiInteractionId(any()))
+                .thenReturn(HeaderValidator.ValidationResult.success());
     }
 
     @AfterEach
@@ -377,6 +382,58 @@ class AnonymizerControllerTest {
             ApiResponseDTO body = response.getBody();
             assertNotNull(body);
             assertTrue(body.getDetails().contains("INVALID_METHOD"));
+            verify(orchestratorService, never()).processRequest(anyString(), anyString(), any());
+        }
+
+        @Test
+        @DisplayName("Returns 400 DISCARDED when endpointUriPrefix is invalid and does not enqueue")
+        void shouldDiscardInvalidEndpointUriPrefix() {
+            String details = br.com.opin.mopclient.shared.util.EndpointUriPrefixFormat.VIOLATION;
+            java.util.HashMap<String, String> withPrefix = new java.util.HashMap<>();
+            withPrefix.put("endpointUriPrefix", "nao-e-uri");
+            when(headerValidator.validateEndpointUriPrefix("nao-e-uri"))
+                    .thenReturn(HeaderValidator.ValidationResult.discarded(details,
+                            br.com.opin.mopclient.anonymization.interfaces.dto.validation.Validation.builder()
+                                    .code("INVALID_ENDPOINT_URI_PREFIX")
+                                    .attribute("endpointUriPrefix")
+                                    .severity("ERROR")
+                                    .violation(details)
+                                    .build()));
+            when(responseBuilder.buildDiscardedResponse(eq(details), any()))
+                    .thenReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                            ApiResponseDTO.builder()
+                                    .error("Invalid header")
+                                    .details(details)
+                                    .validations(ValidationsSummaryDTO.builder().status("DISCARDED").total(1).build())
+                                    .build()));
+
+            ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
+                    VALID_JSON, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, withPrefix);
+
+            assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+            assertEquals("DISCARDED", response.getBody().getValidations().getStatus());
+            verify(orchestratorService, never()).processRequest(anyString(), anyString(), any());
+            verify(headerValidator, never()).validate(anyString(), anyString(), anyString(), anyString(), anyString(), any(), any(), any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("Returns 400 when x-fapi-interaction-id is missing")
+        void shouldReturnBadRequestWhenFapiInteractionIdIsMissing() {
+            String details = "Header 'x-fapi-interaction-id' is required and cannot be empty";
+            mockValidationSuccess();
+            when(headerValidator.validateFapiInteractionId(null))
+                    .thenReturn(HeaderValidator.ValidationResult.error(details));
+            when(responseBuilder.buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid header", details))
+                    .thenReturn(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                            ApiResponseDTO.builder().error("Invalid header").details(details).timestamp(TIMESTAMP).build()));
+
+            ResponseEntity<ApiResponseDTO> response = controller.receivedRequest(
+                    VALID_JSON, CORRELATION_ID, ORIGIN, PATH, OPERATION, HTTP_TYPE, null,
+                    TRACE_ORIGIN_VALUE, CLIENT_SS_ID, SERVER_AS_ID, null, null, headers);
+
+            assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+            assertEquals(details, response.getBody().getDetails());
             verify(orchestratorService, never()).processRequest(anyString(), anyString(), any());
         }
     }
