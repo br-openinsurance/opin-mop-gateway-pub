@@ -233,4 +233,4 @@ Detalhes: [`docs/vulnerabilities/README.md`](docs/vulnerabilities/README.md#esco
 - [docs/vulnerabilities/ALPINE-2026.md](docs/vulnerabilities/ALPINE-2026.md) — CVEs Critical/High na imagem Alpine
 - [Open Insurance Brasil](https://www.gov.br/susep/pt-br/assuntos/open-insurance)
 
-**Última revisão:** **2.1.0** (2026-12-08) — header `consentId`, Alpine 3.24 (Wiz), `x-fapi-interaction-id`.
+**Última revisão:** **2.1.0** (2026-12-14) — header `consentId`, Alpine 3.24 (Wiz), `x-fapi-interaction-id`.
