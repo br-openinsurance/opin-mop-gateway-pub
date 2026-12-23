@@ -3,7 +3,7 @@ info:
   title: APIs Open Data do Open Insurance Brasil
   description: 
     Obtém a lista dos produtos Seguros de Pessoas – Coberturas de Risco (excluindo VGBL).
-  version: 3.0.0-rc2
+  version: 3.0.0
   contact:
     url: 'https://www.gov.br/susep/'
 servers:
@@ -699,8 +699,8 @@ components:
         pmbacUpdateIndex:
           type: string
           description: Índice utilizado na atualização da PMBaC.
-          example: IPC-FGV
-          enum: [IPC-FGV, IGP-DI-FGV, IPCA-IBGE, IGPM-FGV, INPC-IBGE, TR, OUTROS]
+          example: IPC_FGV
+          enum: [IPC_FGV, IGP_DI_FGV, IPCA_IBGE, IGPM_FGV, INPC_IBGE, TR, OUTROS]
         pmbacIndexOthers:
           type: string
           description: Campo de livre preenchimento para quando a opção escolhida para o índice utilizado na atualização da PMBaC (campo anterior) for OUTROS.
@@ -719,8 +719,8 @@ components:
         benefitUpdateIndex:
           type: string
           description: Índice utilizado na atualização do prêmio/contribuição e do capital segurado/ benefício,  caso critério de atualização por meio de índice  
-          example: IPC-FGV
-          enum: [IPC-FGV, IGP-DI-FGV, IPCA-IBGE, IGPM-FGV, INPC-IBGE, TR, OUTROS]
+          example: IPC_FGV
+          enum: [IPC_FGV, IGP_DI_FGV, IPCA_IBGE, IGPM_FGV, INPC_IBGE, TR, OUTROS]
         benefitIndexOthers:
           type: string
           description: Campo de livre preenchimento para quando a opção escolhida para o índice utilizado na atualização do prêmio/contribuição e do capital segurado/benefício (campo anterior) for OUTROS.

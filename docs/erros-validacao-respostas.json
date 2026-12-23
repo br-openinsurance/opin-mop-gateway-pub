@@ -1,0 +1,2761 @@
+{
+  "versao": "2.1.0",
+  "geradoEm": "2026-12-21",
+  "descricao": "Catálogo de respostas de erro do MOP Client Gateway (Fases 1, 2 e 3 e funil PCM), pronto para alimentar uma interface de erro.",
+  "formatosDeCorpo": {
+    "erro-padrao": {
+      "error": "string",
+      "details": "string",
+      "timestamp": "ISO 8601 UTC (ms)"
+    },
+    "erro-spring": [
+      "string"
+    ],
+    "contrato-openapi (HTTP 200)": {
+      "message": "string",
+      "timestamp": "string",
+      "context": {},
+      "request": {},
+      "validations.status": "SUCCESS | WARNING | ERROR",
+      "validations.pending[]": "{ violation, code, severity, attribute }"
+    },
+    "funil-pcm": {
+      "status": "ERROR",
+      "total": "number",
+      "pending[]": "{ violation, code, severity, attribute }"
+    }
+  },
+  "total": 95,
+  "erros": [
+    {
+      "id": "H01",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "X-Correlation-Id ausente",
+      "requestAlterar": "remova o header X-Correlation-Id",
+      "correcao": "Envie X-Correlation-Id com o ID da intenção lógica.",
+      "response": {
+        "status": 400,
+        "body": [
+          "Missing required header: X-Correlation-Id"
+        ]
+      }
+    },
+    {
+      "id": "H02",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "X-Correlation-Id vazio",
+      "requestAlterar": "X-Correlation-Id: (vazio)",
+      "correcao": "Preencha X-Correlation-Id.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'X-Correlation-Id' (correlationId) must not be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H03",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "origin ausente",
+      "requestAlterar": "remova o header origin",
+      "correcao": "Envie origin com 'client' ou 'server'.",
+      "response": {
+        "status": 400,
+        "body": [
+          "Missing required header: origin"
+        ]
+      }
+    },
+    {
+      "id": "H04",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "origin vazio",
+      "requestAlterar": "origin: (vazio)",
+      "correcao": "Preencha origin com 'client' ou 'server'.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'origin' must not be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H05",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "origin inválido",
+      "requestAlterar": "origin: partner",
+      "correcao": "Use 'client' ou 'server'.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'origin' must be either 'client' or 'server'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H06",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "path ausente",
+      "requestAlterar": "remova o header path",
+      "correcao": "Envie o path completo /open-insurance/...",
+      "response": {
+        "status": 400,
+        "body": [
+          "Missing required header: path"
+        ]
+      }
+    },
+    {
+      "id": "H07",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "path vazio",
+      "requestAlterar": "path: (vazio)",
+      "correcao": "Preencha o path completo /open-insurance/...",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'path' must not be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H08",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "path com o verbo HTTP embutido",
+      "requestAlterar": "path: POST /open-insurance/consents/v3/consents ; operation: POST",
+      "correcao": "Remova o verbo do path; use o header operation para o verbo.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'path' must not include the HTTP method ('POST'). Send path: /open-insurance/consents/v3/consents and operation: POST",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H09",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "verbo do path diferente de operation",
+      "requestAlterar": "path: POST /open-insurance/consents/v3/consents ; operation: GET",
+      "correcao": "Remova o verbo do path e mantenha apenas operation.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'path' embeds HTTP method 'POST' but header 'operation' is 'GET'. Remove the verb from 'path' and keep only 'operation'.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H10",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "path curto (só o trecho da operação)",
+      "requestAlterar": "path: /consents",
+      "correcao": "Use o path completo, ex.: /open-insurance/consents/v3/consents.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'path' must be the full Open Insurance path starting with /open-insurance/ (e.g. /open-insurance/consents/v3/consents). Do not send only the operation segment such as /consents. Effective path after normalization: '/consents'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H11",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "path fora de /open-insurance/",
+      "requestAlterar": "path: /api/v1/clientes",
+      "correcao": "O path deve começar com /open-insurance/.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'path' must be the full Open Insurance path starting with /open-insurance/ (e.g. /open-insurance/consents/v3/consents). Do not send only the operation segment such as /consents. Effective path after normalization: '/api/v1/clientes'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H12",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "operation ausente",
+      "requestAlterar": "remova o header operation",
+      "correcao": "Envie operation com o verbo HTTP da API original.",
+      "response": {
+        "status": 400,
+        "body": [
+          "Missing required header: operation"
+        ]
+      }
+    },
+    {
+      "id": "H13",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "operation vazio",
+      "requestAlterar": "operation: (vazio)",
+      "correcao": "Preencha operation.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'operation' must not be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H14",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "operation inválido",
+      "requestAlterar": "operation: FETCH",
+      "correcao": "Use GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS ou TRACE.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'operation' must be one of the following values: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, TRACE. Received: 'FETCH'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H15",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "httpType ausente",
+      "requestAlterar": "remova o header httpType",
+      "correcao": "Envie httpType com 'Request' ou 'Response'.",
+      "response": {
+        "status": 400,
+        "body": [
+          "Missing required header: httpType"
+        ]
+      }
+    },
+    {
+      "id": "H16",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "httpType vazio",
+      "requestAlterar": "httpType: (vazio)",
+      "correcao": "Preencha httpType com 'Request' ou 'Response'.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'httpType' must be one of the following values: request, response. Received: ''",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H17",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "httpType inválido",
+      "requestAlterar": "httpType: Req",
+      "correcao": "Use 'Request' ou 'Response'.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'httpType' must be one of the following values: request, response. Received: 'Req'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H18",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Response sem statusCode",
+      "requestAlterar": "httpType: Response ; sem statusCode",
+      "correcao": "Envie statusCode (100-599) em eventos Response.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'statusCode' is required when 'httpType' is 'response'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H19",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "statusCode não numérico",
+      "requestAlterar": "statusCode: abc",
+      "correcao": "Use um código HTTP numérico entre 100 e 599.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'statusCode' must be a valid HTTP status code (100-599). Received: 'abc'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H20",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "statusCode fora da faixa",
+      "requestAlterar": "statusCode: 600",
+      "correcao": "Use um código HTTP entre 100 e 599.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'statusCode' must be a valid HTTP status code (100-599). Received: '600'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H21",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Request com statusCode inválido",
+      "requestAlterar": "httpType: Request ; statusCode: 700",
+      "correcao": "Remova o statusCode ou informe um valor entre 100 e 599.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'statusCode' must be a valid HTTP status code (100-599). Received: '700'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H22",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "clientSSId ausente (Fase 2/3)",
+      "requestAlterar": "remova o header clientSSId",
+      "correcao": "Envie o clientSSId da receptora. Obrigatório nas Fases 2 e 3.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'clientSSId' is required for Fase 2/3 events and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H23",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "clientSSId vazio (Fase 2/3)",
+      "requestAlterar": "clientSSId: (vazio)",
+      "correcao": "Preencha o clientSSId.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'clientSSId' is required for Fase 2/3 events and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H24",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "serverASId ausente (Fase 2/3)",
+      "requestAlterar": "remova o header serverASId",
+      "correcao": "Envie o serverASId da transmissora. Obrigatório nas Fases 2 e 3.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'serverASId' is required for Fase 2/3 events and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H25",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "serverASId vazio (Fase 2/3)",
+      "requestAlterar": "serverASId: (vazio)",
+      "correcao": "Preencha o serverASId.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'serverASId' is required for Fase 2/3 events and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H26",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "consentId ausente em Response 2xx (Fase 2/3)",
+      "requestAlterar": "httpType: Response ; statusCode: 201 ; sem consentId",
+      "correcao": "Envie consentId (URN) em Responses 200-299 das Fases 2 e 3.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'consentId' is required and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H27",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "consentId fora do formato URN",
+      "requestAlterar": "consentId: C1DD93123",
+      "correcao": "Use uma URN RFC 8141, ex.: urn:prudential:C1DD93123.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'consentId' must be a URN (RFC8141), e.g. urn:prudential:C1DD93123. Received: 'C1DD93123'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H28",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "consentId com mais de 256 caracteres",
+      "requestAlterar": "consentId: urn:x:<260 caracteres>",
+      "correcao": "O consentId deve ter no máximo 256 caracteres e formato URN.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'consentId' must be a URN (RFC8141), e.g. urn:prudential:C1DD93123. Received: 'urn:x:aaaa...'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H29",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp ausente",
+      "requestAlterar": "remova o header eventTimestamp",
+      "correcao": "Envie eventTimestamp em ISO 8601 / RFC 3339.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' is required and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H30",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp vazio",
+      "requestAlterar": "eventTimestamp: (vazio)",
+      "correcao": "Preencha eventTimestamp.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' is required and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H31",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp no formato antigo (separador h)",
+      "requestAlterar": "eventTimestamp: 2026-12-21T09h30:00",
+      "correcao": "Use ISO 8601 com offset, ex.: 2026-11-03T15:42:33Z.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' must match ISO 8601 / RFC 3339 (example 2026-11-03T15:42:33Z). Received: '2026-12-21T09h30:00'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H32",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp sem offset/fuso",
+      "requestAlterar": "eventTimestamp: 2026-12-21T09:30:00",
+      "correcao": "Inclua Z ou o offset (ex.: -03:00).",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' must match ISO 8601 / RFC 3339 (example 2026-11-03T15:42:33Z). Received: '2026-12-21T09:30:00'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H33",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp com data impossível",
+      "requestAlterar": "eventTimestamp: 2026-02-30T09:30:00Z",
+      "correcao": "Informe uma data existente.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' must match ISO 8601 / RFC 3339 (example 2026-11-03T15:42:33Z). Received: '2026-02-30T09:30:00Z'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H34",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp em texto livre",
+      "requestAlterar": "eventTimestamp: ontem",
+      "correcao": "Use ISO 8601 / RFC 3339.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'eventTimestamp' must match ISO 8601 / RFC 3339 (example 2026-11-03T15:42:33Z). Received: 'ontem'",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H35",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "x-fapi-interaction-id ausente",
+      "requestAlterar": "remova o header x-fapi-interaction-id",
+      "correcao": "Envie x-fapi-interaction-id (com hífen) em todo evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'x-fapi-interaction-id' is required and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H36",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "x-fapi-interaction-id vazio",
+      "requestAlterar": "x-fapi-interaction-id: (vazio)",
+      "correcao": "Preencha x-fapi-interaction-id.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'x-fapi-interaction-id' is required and cannot be empty",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "H37",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "endpointUriPrefix curto demais",
+      "requestAlterar": "endpointUriPrefix: a.b.c",
+      "correcao": "Envie só o prefixo da URL base (host), ex.: https://api.organizacao.com.br, ou remova o header. O evento foi descartado.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "validations": {
+            "status": "DISCARDED",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+                "code": "INVALID_ENDPOINT_URI_PREFIX",
+                "severity": "ERROR",
+                "attribute": "endpointUriPrefix"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "H38",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "endpointUriPrefix com esquema inválido",
+      "requestAlterar": "endpointUriPrefix: ftp://api.organizacao.com.br",
+      "correcao": "Envie só o prefixo da URL base (host), ex.: https://api.organizacao.com.br, ou remova o header. O evento foi descartado.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "validations": {
+            "status": "DISCARDED",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+                "code": "INVALID_ENDPOINT_URI_PREFIX",
+                "severity": "ERROR",
+                "attribute": "endpointUriPrefix"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "H39",
+      "camada": "headers",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "endpointUriPrefix com porta/caminho",
+      "requestAlterar": "endpointUriPrefix: https://api.organizacao.com.br:8443/v1",
+      "correcao": "Envie só o prefixo da URL base (host), ex.: https://api.organizacao.com.br, ou remova o header. O evento foi descartado.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid header",
+          "details": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "validations": {
+            "status": "DISCARDED",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Header 'endpointUriPrefix' must be a URI of at least 8 characters matching ^(https?://)?([a-zA-Z0-9-]+\\.)+[a-zA-Z-]{2,}$",
+                "code": "INVALID_ENDPOINT_URI_PREFIX",
+                "severity": "ERROR",
+                "attribute": "endpointUriPrefix"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "B01",
+      "camada": "corpo",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Corpo com array na raiz",
+      "requestAlterar": "corpo: [{\"data\":{}}]",
+      "correcao": "Envie um único objeto JSON por requisição (um evento por POST).",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid JSON body",
+          "details": "Request body must be a single JSON object. JSON arrays and other root types are not allowed—send one event per HTTP request.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "B02",
+      "camada": "corpo",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Corpo com string na raiz",
+      "requestAlterar": "corpo: \"texto\"",
+      "correcao": "Envie um único objeto JSON por requisição (um evento por POST).",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid JSON body",
+          "details": "Request body must be a single JSON object. JSON arrays and other root types are not allowed—send one event per HTTP request.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "B03",
+      "camada": "corpo",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Corpo com número na raiz",
+      "requestAlterar": "corpo: 123",
+      "correcao": "Envie um único objeto JSON por requisição (um evento por POST).",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid JSON body",
+          "details": "Request body must be a single JSON object. JSON arrays and other root types are not allowed—send one event per HTTP request.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "B04",
+      "camada": "corpo",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Corpo com true ou null na raiz",
+      "requestAlterar": "corpo: true",
+      "correcao": "Envie um único objeto JSON por requisição (um evento por POST).",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "Invalid JSON body",
+          "details": "Request body must be a single JSON object. JSON arrays and other root types are not allowed—send one event per HTTP request.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "B07",
+      "camada": "corpo",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Corpo ilegível pelo conversor HTTP",
+      "requestAlterar": "corpo não interpretável",
+      "correcao": "Envie JSON válido.",
+      "response": {
+        "status": 400,
+        "body": [
+          "Invalid or unreadable JSON payload."
+        ]
+      }
+    },
+    {
+      "id": "B08",
+      "camada": "corpo",
+      "endpoint": "qualquer URL inexistente",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Endpoint inexistente",
+      "requestAlterar": "POST /v1/anonymize/dados",
+      "correcao": "Use POST /v1/anonymize/data ou POST /v1/data-funil-consents.",
+      "response": {
+        "status": 404,
+        "body": [
+          "Endpoint not found."
+        ]
+      }
+    },
+    {
+      "id": "C01",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Path inexistente em todas as specs",
+      "requestAlterar": "path: /open-insurance/unknown/v99/resource",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Confira o path no catálogo ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/unknown/v99/resource",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Operation path not found from URL '/open-insurance/unknown/v99/resource'.",
+                "code": "NOT_FOUND",
+                "severity": "ERROR",
+                "attribute": ""
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "Versão inexistente para a API",
+      "requestAlterar": "path: /open-insurance/consents/v9/consents",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Use uma versão existente: v1, v2 ou v3.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v9/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Operation path not found from URL '/open-insurance/consents/v9/consents'.",
+                "code": "NOT_FOUND",
+                "severity": "ERROR",
+                "attribute": ""
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "Path existe, mas o verbo não",
+      "requestAlterar": "operation: DELETE ; path: /open-insurance/consents/v3/consents",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Ajuste operation para o verbo previsto na spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "DELETE"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "No DELETE operation for path '/open-insurance/consents/v3/consents'. Check that headers 'path' and 'operation' match the OpenAPI spec (e.g. POST /open-insurance/consents/v3/consents for create consent).",
+                "code": "NOT_FOUND",
+                "severity": "ERROR",
+                "attribute": ""
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1"
+      ],
+      "titulo": "Operação trocada em API de Fase 1",
+      "requestAlterar": "operation: POST ; path: /open-insurance/products-services/v3/business",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Dados Abertos usam GET.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/products-services/v3/business",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "No POST operation for path '/open-insurance/products-services/v3/business'. Check that headers 'path' and 'operation' match the OpenAPI spec (e.g. POST /open-insurance/consents/v3/consents for create consent).",
+                "code": "NOT_FOUND",
+                "severity": "ERROR",
+                "attribute": ""
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S01",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1"
+      ],
+      "titulo": "Campos obrigatórios ausentes (Fase 1)",
+      "requestAlterar": "corpo: {} em GET /open-insurance/products-services/v3/business, Response 200",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Envie data, links e meta conforme a spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/products-services/v3/business",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 3,
+            "pending": [
+              {
+                "violation": "Field 'data' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body"
+              },
+              {
+                "violation": "Field 'links' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body"
+              },
+              {
+                "violation": "Field 'meta' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "Campos obrigatórios ausentes no Request",
+      "requestAlterar": "corpo: {\"data\":{}} em POST /open-insurance/consents/v3/consents",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Preencha permissions, loggedUser e expirationDateTime.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 3,
+            "pending": [
+              {
+                "violation": "Field 'permissions' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body.data"
+              },
+              {
+                "violation": "Field 'loggedUser' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body.data"
+              },
+              {
+                "violation": "Field 'expirationDateTime' is required.",
+                "code": "1026",
+                "severity": "ERROR",
+                "attribute": "body.data"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Tipo errado",
+      "requestAlterar": "permissions: \"RESOURCES_READ\" (string no lugar de array)",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Corrija o tipo do campo conforme a spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Type expected 'array', found 'string'.",
+                "code": "1027",
+                "severity": "ERROR",
+                "attribute": "body.data.permissions"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Valor fora do enum",
+      "requestAlterar": "permissions: [\"PERMISSION_QUE_NAO_EXISTE\"]",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Use um valor previsto no enum da spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Value 'PERMISSION_QUE_NAO_EXISTE' is not defined in the schema.",
+                "code": "1006",
+                "severity": "ERROR",
+                "attribute": "body.data.permissions.0"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Valor não respeita o pattern",
+      "requestAlterar": "loggedUser.document.identification: \"123\"",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Ajuste o valor ao pattern da spec (CPF: 11 dígitos).",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "'123' does not respect pattern '^\\d{11}$'.",
+                "code": "1024",
+                "severity": "ERROR",
+                "attribute": "body.data.loggedUser.document.identification"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S06",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Formato inválido (date-time)",
+      "requestAlterar": "expirationDateTime: \"31/12/2026\"",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Use o formato definido na spec (date-time RFC 3339).",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Value '31/12/2026' does not match format 'date-time'.",
+                "code": "1007",
+                "severity": "ERROR",
+                "attribute": "body.data.expirationDateTime"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S07",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Propriedade extra (additionalProperties: false)",
+      "requestAlterar": "data.campoQueNaoExisteNaSpec: true",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Remova campos que não existem na spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Additional property 'campoQueNaoExisteNaSpec' is not allowed.",
+                "code": "1000",
+                "severity": "ERROR",
+                "attribute": "body.data"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S08",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Lista abaixo do minItems",
+      "requestAlterar": "permissions: []",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Informe ao menos o número mínimo de itens.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Min items is '1', found '0'.",
+                "code": "1016",
+                "severity": "ERROR",
+                "attribute": "body.data.permissions"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S09",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Lista acima do maxItems",
+      "requestAlterar": "array com itens além do máximo",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Reduza a quantidade de itens.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Max items is '10', found '11'.",
+                "code": "1011",
+                "severity": "ERROR",
+                "attribute": "body.data.permissions"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Texto abaixo do minLength",
+      "requestAlterar": "campo string vazio",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Preencha o campo com o tamanho mínimo exigido.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Min length is '1', found '0'.",
+                "code": "1017",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S11",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Texto acima do maxLength",
+      "requestAlterar": "campo string maior que o limite",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Reduza o tamanho do texto.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Max length is '256', found '300'.",
+                "code": "1012",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Número abaixo do minimum",
+      "requestAlterar": "campo numérico menor que o mínimo",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Informe valor dentro do intervalo permitido.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Minimum is '0', found '-1'.",
+                "code": "1014",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S13",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Número acima do maximum",
+      "requestAlterar": "campo numérico maior que o máximo",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Informe valor dentro do intervalo permitido.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Maximum is '100', found '101'.",
+                "code": "1009",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S14",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Número não é múltiplo (multipleOf)",
+      "requestAlterar": "valor que não é múltiplo do exigido",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Use um múltiplo do valor exigido.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Value '7' is not a multiple of '5'.",
+                "code": "1019",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S15",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Itens repetidos (uniqueItems)",
+      "requestAlterar": "permissions com valor duplicado",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Remova itens duplicados.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Uniqueness is not respected '[\"RESOURCES_READ\",\"RESOURCES_READ\"]'.",
+                "code": "1028",
+                "severity": "ERROR",
+                "attribute": "body.data.permissions"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S16",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "null em campo não nullable",
+      "requestAlterar": "campo obrigatório com null",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Envie um valor ou remova o campo (se opcional).",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Null value is not allowed.",
+                "code": "1021",
+                "severity": "ERROR",
+                "attribute": "body.data.campo"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S17",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "oneOf casa com mais de um schema",
+      "requestAlterar": "objeto compatível com dois schemas alternativos",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Ajuste o objeto para casar com apenas um dos schemas.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "More than 1 schema is valid.",
+                "code": "1022",
+                "severity": "ERROR",
+                "attribute": "body.data"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "S18",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Parâmetro/header exigido pela spec ausente (Request)",
+      "requestAlterar": "Request sem o header Authorization",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Envie os headers declarados como obrigatórios na spec.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/consents/v3/consents",
+            "operation": "POST"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "Parameter 'Authorization' is required.",
+                "code": "<varia>",
+                "severity": "ERROR",
+                "attribute": "header"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "G01",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "2",
+        "3"
+      ],
+      "titulo": "consentId ausente (pendência gerada pelo gateway, ex.: replay)",
+      "requestAlterar": "Response 2xx sem consentId, Fase 2/3",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Envie consentId (URN) em Responses 200-299.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "2a59c2a3-529f-41c6-97e3-77395e9951ca",
+            "serverASId": "f8cd7b48-197d-419b-8680-f42226111b6f"
+          },
+          "request": {
+            "path": "/open-insurance/insurance-auto/v3/insurance-auto",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "The field consentId is required for phase 2/3 Response events with statusCode 200-299 (except webhook exceptions). Participant=2a59c2a3-529f-41c6-97e3-77395e9951ca, correlationId=3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34, path=/open-insurance/insurance-auto/v3/insurance-auto",
+                "code": "MISSING_CONSENT_ID",
+                "severity": "ERROR",
+                "attribute": "consentId"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "G02",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp ausente (pendência gerada pelo gateway, ex.: replay)",
+      "requestAlterar": "evento sem eventTimestamp",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Envie eventTimestamp.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/products-services/v3/business",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "The field eventTimestamp is required on interaction events (CLIENT or SERVER). Participant=server, correlationId=3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34, origin=server",
+                "code": "MISSING_EVENT_TIMESTAMP",
+                "severity": "ERROR",
+                "attribute": "eventTimestamp"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "G03",
+      "camada": "contrato-openapi",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "eventTimestamp inválido (pendência gerada pelo gateway, ex.: replay)",
+      "requestAlterar": "eventTimestamp fora de ISO 8601",
+      "observacao": "O evento é entregue ao MOP; a falha fica em validations.pending (não bloqueia).",
+      "correcao": "Use ISO 8601 / RFC 3339.",
+      "response": {
+        "status": 200,
+        "body": {
+          "message": "Request processed successfully. Your data has been received and forwarded to the server.",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/products-services/v3/business",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "ERROR",
+            "total": 1,
+            "pending": [
+              {
+                "violation": "The field eventTimestamp must match ISO 8601 / RFC 3339 (example 2026-11-03T15:42:33Z). Received='ontem'. Participant=server, correlationId=3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34, origin=server",
+                "code": "INVALID_EVENT_TIMESTAMP",
+                "severity": "ERROR",
+                "attribute": "eventTimestamp"
+              }
+            ]
+          },
+          "response": "<resposta do MOP Server>"
+        }
+      }
+    },
+    {
+      "id": "FN01",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "consentId ausente ou vazio",
+      "requestAlterar": "remova consentId",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field consentId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "consentId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN02",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "consentId fora do formato URN",
+      "requestAlterar": "consentId: C1DD93123",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field consentId must be a URN (RFC8141), e.g. urn:prudential:C1DD93123",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "consentId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN03",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "consentId com mais de 256 caracteres",
+      "requestAlterar": "consentId: urn:x:<260 caracteres>",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field consentId must be at most 256 characters",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "consentId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN04",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "step ausente ou vazio",
+      "requestAlterar": "remova step",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field step is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "step"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN05",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "origin ausente",
+      "requestAlterar": "remova origin",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field origin is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "origin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN06",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "origin inválido",
+      "requestAlterar": "origin: PARTNER",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "origin must be CLIENT or SERVER",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "origin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN07",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "correlationId ausente",
+      "requestAlterar": "remova correlationId",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field correlationId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "correlationId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN08",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "correlationId não é UUID",
+      "requestAlterar": "correlationId: corr-123",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "correlationId must be a UUID",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "correlationId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN09",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "timestamp ausente",
+      "requestAlterar": "remova timestamp",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field timestamp is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "timestamp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN10",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "timestamp com Z ou fração",
+      "requestAlterar": "timestamp: 2026-12-21T09:30:00Z",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field timestamp must match yyyy-MM-dd'T'HH:mm:ss",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "timestamp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN11",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "clientSSId ausente",
+      "requestAlterar": "remova clientSSId",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field clientSSId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "clientSSId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN12",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "clientSSId não é UUID",
+      "requestAlterar": "clientSSId: client",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "clientSSId must be a UUID",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "clientSSId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN13",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "serverASId ausente",
+      "requestAlterar": "remova serverASId",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field serverASId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "serverASId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN14",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "serverASId não é UUID",
+      "requestAlterar": "serverASId: server",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "serverASId must be a UUID",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "serverASId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN15",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "permissions ausente ou vazio",
+      "requestAlterar": "permissions: []",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field permissions is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "permissions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN16",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "item de permissions vazio",
+      "requestAlterar": "permissions: [\"READ\", \"\"]",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "The field permissions is required and cannot contain empty items",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "permissions[1]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN17",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "propriedade desconhecida na raiz",
+      "requestAlterar": "foo: \"bar\"",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "Unknown property 'foo' is not allowed",
+              "code": "ADDITIONAL_PROPERTIES",
+              "severity": "ERROR",
+              "attribute": "foo"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN18",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "propriedade desconhecida em additionalInfo",
+      "requestAlterar": "additionalInfo: {\"qualquer\":\"x\"}",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "Unknown property 'qualquer' is not allowed",
+              "code": "ADDITIONAL_PROPERTIES",
+              "severity": "ERROR",
+              "attribute": "qualquer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN19",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "JSON malformado",
+      "requestAlterar": "{\"consentId\":",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 1,
+          "pending": [
+            {
+              "violation": "Invalid or unreadable JSON payload",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "body"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN20",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "vários campos obrigatórios ausentes",
+      "requestAlterar": "corpo: {}",
+      "correcao": "Corrija o campo indicado em attribute e reenvie o evento.",
+      "response": {
+        "status": 400,
+        "body": {
+          "status": "ERROR",
+          "total": 8,
+          "pending": [
+            {
+              "violation": "The field consentId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "consentId"
+            },
+            {
+              "violation": "The field step is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "step"
+            },
+            {
+              "violation": "The field origin is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "origin"
+            },
+            {
+              "violation": "The field correlationId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "correlationId"
+            },
+            {
+              "violation": "The field timestamp is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "timestamp"
+            },
+            {
+              "violation": "The field clientSSId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "clientSSId"
+            },
+            {
+              "violation": "The field serverASId is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "serverASId"
+            },
+            {
+              "violation": "The field permissions is required and cannot be empty",
+              "code": "400",
+              "severity": "ERROR",
+              "attribute": "permissions"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN21",
+      "camada": "funil-pcm",
+      "endpoint": "POST /v1/data-funil-consents",
+      "fases": [
+        "funil"
+      ],
+      "titulo": "Falha na entrega ao PCM",
+      "requestAlterar": "evento válido, PCM indisponível",
+      "correcao": "Tente novamente mais tarde; o evento não foi entregue.",
+      "response": {
+        "status": 502,
+        "body": {
+          "error": "Metrics delivery failed",
+          "details": "The consent funnel event could not be delivered.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "I01",
+      "camada": "infraestrutura",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "MOP indisponível — evento enfileirado",
+      "requestAlterar": "requisição válida com MOP Server fora do ar",
+      "observacao": "Não é erro do cliente: o evento vai para a fila de retry e será reenviado.",
+      "correcao": "Nada a corrigir; o gateway reenvia automaticamente.",
+      "response": {
+        "status": 202,
+        "body": {
+          "message": "Request accepted and queued for later delivery to the server (MOP unavailable).",
+          "timestamp": "2026-12-21T12:30:00.123Z",
+          "context": {
+            "correlationId": "3f2b8c1e-7a4d-4e6b-9c1a-2d5e8f0a1b34",
+            "clientSSId": "server",
+            "serverASId": ""
+          },
+          "request": {
+            "path": "/open-insurance/products-services/v3/business",
+            "operation": "GET"
+          },
+          "validations": {
+            "status": "SUCCESS",
+            "total": 0,
+            "pending": []
+          }
+        }
+      }
+    },
+    {
+      "id": "I02",
+      "camada": "infraestrutura",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Erro inesperado no processamento",
+      "requestAlterar": "falha interna",
+      "correcao": "Acione o suporte com o X-Correlation-Id e o horário.",
+      "response": {
+        "status": 500,
+        "body": {
+          "error": "Unexpected error",
+          "details": "An unexpected error occurred while processing the request",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "I03",
+      "camada": "infraestrutura",
+      "endpoint": "POST /v1/anonymize/data",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Falha de conversão do JSON",
+      "requestAlterar": "falha ao serializar o corpo",
+      "correcao": "Revise o corpo enviado.",
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "JSON conversion error",
+          "details": "Failed to process JSON payload.",
+          "timestamp": "2026-12-21T12:30:00.123Z"
+        }
+      }
+    },
+    {
+      "id": "I04",
+      "camada": "infraestrutura",
+      "endpoint": "qualquer",
+      "fases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "titulo": "Exceção não tratada fora do controller",
+      "requestAlterar": "falha interna",
+      "correcao": "Acione o suporte.",
+      "response": {
+        "status": 500,
+        "body": [
+          "An unexpected error occurred."
+        ]
+      }
+    }
+  ]
+}

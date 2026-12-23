@@ -61,6 +61,7 @@ Imagem: **`v2.1.0`**. Continua o contrato da **2.0.0** no `POST /v1/anonymize/da
 
 ### Enhancements
 
+- **Fase 1 v3 (Certifying 3.0.0):** os 32 specs `swagger/v3/*_v3.yaml` de Fase 1 (APIs Open Data) foram substituídos pelos arquivos oficiais v3. Um `path` `/open-insurance/<api>/v3/...` é validado contra esses specs (fase 1). `/v1/` e `/v2/` seguem validados contra `swagger/v1/` e `swagger/v2/`, sem alteração. Ver [`swagger/v3/README.md`](../src/main/resources/swagger/v3/README.md).
 - **Documentação do header `consentId`:** README, wiki, [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md), [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) e a spec OpenAPI do gateway descrevem o nome `consentId`, a rejeição de `consent_id` e a exceção de `/open-insurance/dynamic-fields/`. O funil PCM não usa esse header.
 
 ```bash
