@@ -4,7 +4,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -81,6 +83,33 @@ class Fase1OpenDataWikiAlignmentTest {
             "stop-loss.yaml",
             "transport.yaml");
 
+    /** Concrete MOP path (Fase 1, Certifying v3) mapped to the swagger/v3 file that must serve it. */
+    private static final Map<String, String> FASE1_V3_PATHS = fase1V3Paths();
+
+    private static Map<String, String> fase1V3Paths() {
+        Map<String, String> paths = new LinkedHashMap<>();
+        for (String name : List.of(
+                "assistance-general-assets", "auto-extended-warranty", "business", "capitalization-title",
+                "cyber-risk", "directors-officers-liability", "domestic-credit", "engineering",
+                "environmental-liability", "equipment-breakdown", "errors-omissions-liability", "export-credit",
+                "extended-warranty", "financial-risk", "general-liability", "housing", "life-pension",
+                "lost-profit", "pension-plan", "person", "private-guarantee", "public-guarantee",
+                "rent-guarantee", "rural", "stop-loss", "transport")) {
+            paths.put("/open-insurance/products-services/v3/" + name, name + "_v3.yaml");
+        }
+        paths.put("/open-insurance/products-services/v3/home-insurance/commercializationArea/01",
+                "home-insurance_v3.yaml");
+        paths.put("/open-insurance/products-services/v3/condominium/01", "condominium_v3.yaml");
+        paths.put("/open-insurance/products-services/v3/auto-insurance/01310100/001004-1/2020",
+                "auto-insurance_v3.yaml");
+        paths.put("/open-insurance/channels/v3/branches", "data_channels_v3.yaml");
+        paths.put("/open-insurance/channels/v3/electronic-channels", "data_channels_v3.yaml");
+        paths.put("/open-insurance/channels/v3/phone-channels", "data_channels_v3.yaml");
+        paths.put("/open-insurance/channels/v3/intermediary/SP", "intermediary_v3.yaml");
+        paths.put("/open-insurance/channels/v3/referenced-network/SP/1", "referenced-network_v3.yaml");
+        return paths;
+    }
+
     @Test
     @DisplayName("Current 2.0.0 exists under swagger/v2")
     void currentSpecsExistInV2() {
@@ -118,6 +147,35 @@ class Fase1OpenDataWikiAlignmentTest {
         assertTrue(resolution.isPresent());
         assertEquals(OpenInsurancePhase.FASE_1, resolution.orElseThrow().phase());
         assertEquals("business_v2.yaml", resolution.orElseThrow().sourceFile());
+    }
+
+    @Test
+    @DisplayName("every Fase 1 v3 path resolves to its own swagger/v3 spec as FASE_1")
+    void everyFase1V3PathResolvesToV3Spec() {
+        var registry = new OpenApiCurrentSpecRegistry();
+        FASE1_V3_PATHS.forEach((path, expectedFile) -> {
+            var resolution = registry.resolve(path);
+            assertTrue(resolution.isPresent(), "Fase 1 v3 path not resolved: " + path);
+            assertEquals(expectedFile, resolution.orElseThrow().sourceFile(), "wrong spec for " + path);
+            assertEquals(OpenInsurancePhase.FASE_1, resolution.orElseThrow().phase(), "wrong phase for " + path);
+            assertEquals(OpenInsurancePhase.FASE_1, registry.phaseForPath(path), "wrong phaseForPath for " + path);
+        });
+        assertEquals(34, FASE1_V3_PATHS.size());
+    }
+
+    @Test
+    @DisplayName("Fase 1 v3 specs declare /v3 in every server url")
+    void fase1V3SpecsDeclareV3ServerUrl() throws Exception {
+        for (String file : CURRENT_V2) {
+            String v3 = file.replace("_v2.yaml", "_v3.yaml");
+            try (var in = new ClassPathResource("swagger/v3/" + v3).getInputStream()) {
+                String content = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                assertTrue(
+                        content.contains("/open-insurance/products-services/v3")
+                                || content.contains("/open-insurance/channels/v3"),
+                        "spec swagger/v3/" + v3 + " must declare a /v3 server url");
+            }
+        }
     }
 
     @Test

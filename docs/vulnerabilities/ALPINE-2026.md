@@ -43,6 +43,16 @@ A tag publicada `ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mo
 | `libssl3` | 3.5.9-r1 | CVE-2026-84786, CVE-2026-107494, CVE-2026-124709, CVE-2026-107493, CVE-2026-121482 | 3.5.9-r2 ou 3.5.10-r0 |
 | `busybox`, `busybox-binsh`, `ssl_client` | 1.37.0-r31 | CVE-2026-140044 | 1.37.0-r32 |
 
+Novo scan Wiz (2026-12), policy **Maturity4**, sobre a imagem reconstruída (busybox 1.37.0-r32 e `krb5-libs` 1.22.3-r0):
+
+| Pacote | Versão encontrada | CVEs | Severidade | Exploit público | Fix mínimo |
+|--------|-------------------|------|------------|-----------------|------------|
+| `busybox`, `busybox-binsh`, `ssl_client` | 1.37.0-r32 | CVE-2026-124747 | HIGH | Não | 1.37.0-r35 |
+| `krb5-libs` | 1.22.3-r0 | CVE-2026-155441 | **CRITICAL** | **Sim** | 1.22.5-r0 |
+| `krb5-libs` | 1.22.3-r0 | CVE-2026-144713, CVE-2026-144714, CVE-2026-137717 | HIGH | Não | 1.22.4-r0 (coberto pelo 1.22.5-r0) |
+
+O `Dockerfile` passa a exigir `busybox`, `busybox-binsh` e `ssl_client` ≥ **1.37.0-r35** e `krb5-libs` ≥ **1.22.5-r0**; sem esses pacotes no índice Alpine 3.24, o build falha.
+
 Publicação da imagem reconstruída: **2.1.0**.
 
 Após o rebuild:
@@ -51,7 +61,7 @@ Após o rebuild:
 docker run --rm <imagem> sh -c "apk info -e libcrypto3 libssl3 busybox busybox-binsh ssl_client"
 ```
 
-Esperado: `libcrypto3` e `libssl3` ≥ 3.5.9-r2; `busybox`, `busybox-binsh` e `ssl_client` ≥ 1.37.0-r32.
+Esperado: `libcrypto3` e `libssl3` ≥ 3.5.9-r2; `busybox`, `busybox-binsh` e `ssl_client` ≥ 1.37.0-r35; `krb5-libs` ≥ 1.22.5-r0 (`apk info -e krb5-libs`).
 
 ## Último scan
 
