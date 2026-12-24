@@ -28,7 +28,7 @@ Achados fora desse escopo podem constar nos exports das varreduras por transpar�
 >
 > **Alpine (histórico 2026-06):** **Critical** e **High** em `sqlite-libs` e `libgcrypt` na 3.23 — **remediado** na 3.24. Detalhes: [ALPINE-2026.md](ALPINE-2026.md).
 >
-> **Wiz (2026-12):** imagem **2.0.0** com 13 **HIGH** em `libcrypto3`/`libssl3` 3.5.9-r1 e `busybox` 1.37.0-r31. Rebuild na **2.1.0** exige `libcrypto3`/`libssl3` ≥ 3.5.9-r2 e `busybox` ≥ 1.37.0-r32. Detalhes: [ALPINE-2026.md](ALPINE-2026.md).
+> **Wiz (2026-12):** imagem **2.0.0** com 13 **HIGH** em `libcrypto3`/`libssl3` 3.5.9-r1 e `busybox` 1.37.0-r31. Rebuild na **2.1.0** exige `libcrypto3`/`libssl3` ≥ 3.5.9-r2, `busybox` ≥ 1.37.0-r35 e `krb5-libs` ≥ 1.22.5-r0 (novo scan: CVE-2026-155441 **Critical** com exploit público, CVE-2026-124747 e outros 3 High). Detalhes: [ALPINE-2026.md](ALPINE-2026.md).
 
 ## Inventário de varreduras
 
